@@ -1,0 +1,15 @@
+# Dependabot opens pull requests when newer versions of our dependencies are released.
+# Configuration options:
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  - package-ecosystem: "npm" # package.json and package-lock.json
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "github-actions" # Actions used in .github/workflows
+    directory: "/"
+    schedule:
+      interval: "weekly"

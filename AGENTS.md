@@ -21,3 +21,4 @@ Do not duplicate content between the two audiences. Link to it instead.
 
 - **Stack:** Plain HTML, CSS, and JavaScript in [`src/`](src/). Node.js and npm are used only for development tooling.
 - **Build, lint, and test:** Use the `build`, `lint`, and `test` npm scripts defined in [`package.json`](package.json). Follow the [local setup in the README](README.md#running-the-tests) and place browser tests in [`tests/`](tests/).
+- **Deploy / teardown:** See [Publishing in the README](README.md#publishing). Link each new game from [`src/index.html`](src/index.html).
