@@ -19,11 +19,5 @@ Do not duplicate content between the two audiences. Link to it instead.
 
 ## Repository specifics
 
-<!-- Fill in when this template is used for a real project. Delete sections that don't apply. -->
-
-- **Stack:** _TBD_ (for example React Native, Node.js, Python)
-- **Cloud:** _TBD_ (AWS, Azure, or Google Cloud)
-- **Build:** `_TBD_`
-- **Test:** `_TBD_`
-- **Lint:** `_TBD_`
-- **Deploy / teardown:** `_TBD_`
+- **Stack:** Plain HTML, CSS, and JavaScript in [`src/`](src/). Node.js and npm are used only for development tooling.
+- **Build, lint, and test:** Use the `build`, `lint`, and `test` npm scripts defined in [`package.json`](package.json). Follow the [local setup in the README](README.md#running-the-tests) and place browser tests in [`tests/`](tests/).
