@@ -1,6 +1,6 @@
 # Solid Guacamole
 
-A collection of small browser games. The first is tic-tac-toe for two players sharing a computer. Fork and Knife goes first, and Avocado goes second.
+A collection of small browser games. The first is tic-tac-toe for two players sharing a computer, or one player against a bot that picks random squares. Fork and Knife goes first, and Avocado goes second.
 
 Play online at <https://janabueno.github.io/solid-guacamole/>, or open [`src/index.html`](src/index.html) in a browser to play locally. No server or account is needed.
 

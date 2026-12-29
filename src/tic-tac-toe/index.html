@@ -88,7 +88,25 @@
             background: #294220;
         }
 
-        button:focus-visible {
+        .bot-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            cursor: pointer;
+        }
+
+        .bot-toggle input {
+            width: 1.1rem;
+            height: 1.1rem;
+            margin: 0;
+            accent-color: #38572b;
+            cursor: pointer;
+        }
+
+        button:focus-visible,
+        input:focus-visible {
             outline: 3px solid #38572b;
             outline-offset: 3px;
         }
@@ -98,6 +116,10 @@
 <body>
     <main class="game">
         <h1>Tic Tac Toe</h1>
+        <label class="bot-toggle">
+            <input type="checkbox" id="game-bot">
+            Play against bot
+        </label>
         <p id="game-status" role="status">Fork and Knife's turn</p>
         <div id="board">
             <button type="button" data-square="1" aria-label="Square 1, empty"></button>
@@ -144,6 +166,31 @@
             }
             return null;
         }
+        function isBotEnabled() {
+            return document.getElementById('game-bot').checked;
+        }
+        function finishTurn() {
+            const winner = checkWinner();
+            if (winner) {
+                gameStatus.textContent = `${players[winner].name} wins!`;
+                gameStatus.dataset.result = 'win';
+                gameOver = true;
+            } else if ([...squares].every(square => square.dataset.mark)) {
+                gameStatus.textContent = "It's a draw!";
+                gameStatus.dataset.result = 'draw';
+                gameOver = true;
+            } else {
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                gameStatus.textContent = `${players[currentPlayer].name}'s turn`;
+            }
+        }
+        function botMove() {
+            const emptySquares = [...squares].filter(square => !square.dataset.mark);
+            if (emptySquares.length === 0) return;
+            const randomSquare = emptySquares[Math.floor(Math.random() * emptySquares.length)];
+            setSquare(randomSquare, currentPlayer);
+            finishTurn();
+        }
 
         let currentPlayer = 'X';
         let gameOver = false;
@@ -153,21 +200,18 @@
             square.addEventListener('click', () => {
                 if (gameOver || square.dataset.mark) return;
                 setSquare(square, currentPlayer);
-                const winner = checkWinner();
-                if (winner) {
-                    gameStatus.textContent = `${players[winner].name} wins!`;
-                    gameStatus.dataset.result = 'win';
-                    gameOver = true;
-                } else if ([...squares].every(square => square.dataset.mark)) {
-                    gameStatus.textContent = "It's a draw!";
-                    gameStatus.dataset.result = 'draw';
-                    gameOver = true;
-                } else {
-                    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
-                    gameStatus.textContent = `${players[currentPlayer].name}'s turn`;
+                finishTurn();
+                if (!gameOver && isBotEnabled() && currentPlayer === 'O') {
+                    botMove();
                 }
             });
         }
+        // Turning the bot on during Avocado's turn lets it move right away.
+        document.getElementById('game-bot').addEventListener('change', () => {
+            if (!gameOver && isBotEnabled() && currentPlayer === 'O') {
+                botMove();
+            }
+        });
         document.getElementById('restart').addEventListener('click', () => {
             for (const square of squares) {
                 setSquare(square, '');

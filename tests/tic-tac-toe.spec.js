@@ -67,3 +67,35 @@ test('restart clears a finished board and lets Fork and Knife play again', async
     await play(page, 5);
     await expectPiece(page, 5, 'Fork and Knife', 'fork-and-knife.png');
 });
+
+test.describe('against the bot', () => {
+    test.beforeEach(async ({ page }) => {
+        // Make the bot predictable: it always takes the first empty square.
+        await page.addInitScript(() => { Math.random = () => 0; });
+        await page.goto(gameUrl);
+        await page.getByLabel('Play against bot').check();
+    });
+
+    test('the bot answers each move as Avocado', async ({ page }) => {
+        await play(page, 5);
+        await expectPiece(page, 5, 'Fork and Knife', 'fork-and-knife.png');
+        await expectPiece(page, 1, 'Avocado', 'avocado.png');
+        await expect(page.getByRole('status')).toHaveText("Fork and Knife's turn");
+    });
+
+    test('the bot stops once the player wins', async ({ page }) => {
+        await play(page, 4, 5, 6);
+        await expect(page.getByRole('status')).toHaveText('Fork and Knife wins!');
+        await expect(page.getByRole('button', { name: /, Avocado$/ })).toHaveCount(2);
+    });
+});
+
+test('turning the bot on during Avocado\'s turn makes it move right away', async ({ page }) => {
+    await page.addInitScript(() => { Math.random = () => 0; });
+    await page.goto(gameUrl);
+    await play(page, 5);
+    await expect(page.getByRole('status')).toHaveText("Avocado's turn");
+    await page.getByLabel('Play against bot').check();
+    await expectPiece(page, 1, 'Avocado', 'avocado.png');
+    await expect(page.getByRole('status')).toHaveText("Fork and Knife's turn");
+});
