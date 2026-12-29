@@ -89,3 +89,13 @@ test.describe('against the bot', () => {
         await expect(page.getByRole('button', { name: /, Avocado$/ })).toHaveCount(2);
     });
 });
+
+test('turning the bot on during Avocado\'s turn makes it move right away', async ({ page }) => {
+    await page.addInitScript(() => { Math.random = () => 0; });
+    await page.goto(gameUrl);
+    await play(page, 5);
+    await expect(page.getByRole('status')).toHaveText("Avocado's turn");
+    await page.getByLabel('Play against bot').check();
+    await expectPiece(page, 1, 'Avocado', 'avocado.png');
+    await expect(page.getByRole('status')).toHaveText("Fork and Knife's turn");
+});
