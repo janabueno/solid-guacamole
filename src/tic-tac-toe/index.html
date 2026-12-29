@@ -6,52 +6,140 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tic Tac Toe</title>
     <style>
+        body {
+            margin: 0;
+            padding: clamp(1rem, 5vw, 3rem) 1rem;
+            background: #f2f4e6;
+            color: #24341e;
+            font: 1rem/1.5 system-ui, sans-serif;
+        }
+
+        .game {
+            max-width: 20rem;
+            margin: 0 auto;
+            padding: clamp(1rem, 4vw, 1.5rem);
+            border: 1px solid #d9dec9;
+            border-radius: 1.25rem;
+            background: #fffdf6;
+            box-shadow: 0 0.5rem 1.5rem rgb(36 52 30 / 8%);
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.75rem, 6vw, 2.25rem);
+            line-height: 1.15;
+        }
+
+        #game-status {
+            margin: 1rem 0;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid #e5ce93;
+            border-radius: 0.75rem;
+            background: #fcf1cf;
+            font-weight: 650;
+        }
+
+        #game-status[data-result="win"] {
+            border-color: #a6c38b;
+            background: #e0eece;
+        }
+
+        #game-status[data-result="draw"] {
+            border-color: #c7cbd1;
+            background: #edf0f3;
+        }
+
         #board {
             display: grid;
-            grid-template-columns: repeat(3, 100px);
-            grid-template-rows: repeat(3, 100px);
-            gap: 5px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.5rem;
         }
 
         #board button {
-            width: 100px;
-            height: 100px;
-            font-size: 24px;
+            aspect-ratio: 1;
+            padding: 0;
+            overflow: hidden;
+            border: 1px solid #7e8c70;
+            border-radius: 0.75rem;
+            background: #f4f6e9;
+        }
+
+        #board img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #restart {
+            margin-top: 1rem;
+            padding: 0.65rem 1.5rem;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            background: #38572b;
+            color: #fff;
+            font: inherit;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        #restart:hover {
+            background: #294220;
+        }
+
+        button:focus-visible {
+            outline: 3px solid #38572b;
+            outline-offset: 3px;
         }
     </style>
 </head>
 
 <body>
-    <h1>Tic Tac Toe</h1>
-    <p id="game-status" role="status">X's turn</p>
-    <div id="board">
-        <button type="button" data-square="1" aria-label="Square 1, empty"></button>
-        <button type="button" data-square="2" aria-label="Square 2, empty"></button>
-        <button type="button" data-square="3" aria-label="Square 3, empty"></button>
-        <button type="button" data-square="4" aria-label="Square 4, empty"></button>
-        <button type="button" data-square="5" aria-label="Square 5, empty"></button>
-        <button type="button" data-square="6" aria-label="Square 6, empty"></button>
-        <button type="button" data-square="7" aria-label="Square 7, empty"></button>
-        <button type="button" data-square="8" aria-label="Square 8, empty"></button>
-        <button type="button" data-square="9" aria-label="Square 9, empty"></button>
-    </div>
-    <button type="button" id="restart">Restart</button>
+    <main class="game">
+        <h1>Tic Tac Toe</h1>
+        <p id="game-status" role="status">Fork and Knife's turn</p>
+        <div id="board">
+            <button type="button" data-square="1" aria-label="Square 1, empty"></button>
+            <button type="button" data-square="2" aria-label="Square 2, empty"></button>
+            <button type="button" data-square="3" aria-label="Square 3, empty"></button>
+            <button type="button" data-square="4" aria-label="Square 4, empty"></button>
+            <button type="button" data-square="5" aria-label="Square 5, empty"></button>
+            <button type="button" data-square="6" aria-label="Square 6, empty"></button>
+            <button type="button" data-square="7" aria-label="Square 7, empty"></button>
+            <button type="button" data-square="8" aria-label="Square 8, empty"></button>
+            <button type="button" data-square="9" aria-label="Square 9, empty"></button>
+        </div>
+        <button type="button" id="restart">Restart</button>
+    </main>
     <script>
-
+        const players = {
+            X: { name: 'Fork and Knife', image: 'fork-and-knife.png' },
+            O: { name: 'Avocado', image: 'avocado.png' },
+        };
         const winningLines = [
             [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
             [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
             [0, 4, 8], [2, 4, 6],            // Diagonals
         ];
         function setSquare(square, mark) {
-            square.textContent = mark;
-            square.setAttribute('aria-label', `Square ${square.dataset.square}, ${mark || 'empty'}`);
+            square.dataset.mark = mark;
+            square.replaceChildren();
+            const player = players[mark];
+            if (player) {
+                const image = document.createElement('img');
+                image.src = player.image;
+                image.alt = ''; // The button's label already names the piece.
+                square.append(image);
+            }
+            square.setAttribute('aria-label', `Square ${square.dataset.square}, ${player ? player.name : 'empty'}`);
         }
         function checkWinner() {
             for (const line of winningLines) {
                 const [a, b, c] = line;
-                if (squares[a].textContent && squares[a].textContent === squares[b].textContent && squares[a].textContent === squares[c].textContent) {
-                    return squares[a].textContent;
+                const mark = squares[a].dataset.mark;
+                if (mark && mark === squares[b].dataset.mark && mark === squares[c].dataset.mark) {
+                    return mark;
                 }
             }
             return null;
@@ -60,21 +148,23 @@
         let currentPlayer = 'X';
         let gameOver = false;
         const squares = document.querySelectorAll('#board button');
+        const gameStatus = document.getElementById('game-status');
         for (const square of squares) {
             square.addEventListener('click', () => {
-                // Prevent changing the square if it already has an X or O or if the game is over
-                if (square.textContent == 'X' || square.textContent == 'O' || gameOver) return;
+                if (gameOver || square.dataset.mark) return;
                 setSquare(square, currentPlayer);
                 const winner = checkWinner();
                 if (winner) {
-                    document.getElementById('game-status').textContent = `${winner} wins!`;
+                    gameStatus.textContent = `${players[winner].name} wins!`;
+                    gameStatus.dataset.result = 'win';
                     gameOver = true;
-                } else if ([...squares].every(square => square.textContent)) {
-                    document.getElementById('game-status').textContent = `It's a draw!`;
+                } else if ([...squares].every(square => square.dataset.mark)) {
+                    gameStatus.textContent = "It's a draw!";
+                    gameStatus.dataset.result = 'draw';
                     gameOver = true;
                 } else {
                     currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
-                    document.getElementById('game-status').textContent = `${currentPlayer}'s turn`;
+                    gameStatus.textContent = `${players[currentPlayer].name}'s turn`;
                 }
             });
         }
@@ -83,7 +173,8 @@
                 setSquare(square, '');
             }
             currentPlayer = 'X';
-            document.getElementById('game-status').textContent = `${currentPlayer}'s turn`;
+            gameStatus.textContent = `${players[currentPlayer].name}'s turn`;
+            delete gameStatus.dataset.result;
             gameOver = false;
         });
     </script>

@@ -14,32 +14,40 @@ async function play(page, ...moves) {
     }
 }
 
+async function expectPiece(page, number, name, filename) {
+    const markedSquare = page.getByRole('button', { name: `Square ${number}, ${name}`, exact: true });
+    const image = markedSquare.locator('img');
+    await expect(image).toBeVisible();
+    await expect(image).toHaveAttribute('src', filename);
+    await expect.poll(() => image.evaluate(element => element.naturalWidth)).toBeGreaterThan(0);
+}
+
 test.beforeEach(async ({ page }) => {
     await page.goto(gameUrl);
 });
 
 test('players alternate and cannot overwrite a move', async ({ page }) => {
     const status = page.getByRole('status');
-    await expect(status).toHaveText("X's turn");
+    await expect(status).toHaveText("Fork and Knife's turn");
     await play(page, 1, 1);
-    await expect(square(page, 1)).toHaveText('X');
-    await expect(status).toHaveText("O's turn");
+    await expectPiece(page, 1, 'Fork and Knife', 'fork-and-knife.png');
+    await expect(status).toHaveText("Avocado's turn");
     await play(page, 5);
-    await expect(square(page, 5)).toHaveText('O');
-    await expect(status).toHaveText("X's turn");
+    await expectPiece(page, 5, 'Avocado', 'avocado.png');
+    await expect(status).toHaveText("Fork and Knife's turn");
 });
 
 test('a win ends the game', async ({ page }) => {
     await play(page, 1, 2, 3, 5, 4, 8);
-    await expect(page.getByRole('status')).toHaveText('O wins!');
+    await expect(page.getByRole('status')).toHaveText('Avocado wins!');
     await play(page, 7);
     await expect(square(page, 7)).toBeEmpty();
-    await expect(page.getByRole('status')).toHaveText('O wins!');
+    await expect(page.getByRole('status')).toHaveText('Avocado wins!');
 });
 
 test('a winning move on a full board is not a draw', async ({ page }) => {
     await play(page, 1, 2, 3, 4, 8, 6, 7, 9, 5);
-    await expect(page.getByRole('status')).toHaveText('X wins!');
+    await expect(page.getByRole('status')).toHaveText('Fork and Knife wins!');
 });
 
 test('a full board with no winner is a draw', async ({ page }) => {
@@ -47,15 +55,15 @@ test('a full board with no winner is a draw', async ({ page }) => {
     await expect(page.getByRole('status')).toHaveText("It's a draw!");
 });
 
-test('restart clears a finished board and lets X play again', async ({ page }) => {
+test('restart clears a finished board and lets Fork and Knife play again', async ({ page }) => {
     await play(page, 1, 4, 2, 5, 9, 6);
-    await expect(page.getByRole('status')).toHaveText('O wins!');
+    await expect(page.getByRole('status')).toHaveText('Avocado wins!');
     await page.getByRole('button', { name: 'Restart' }).click();
     for (let number = 1; number <= 9; number++) {
         const emptySquare = page.getByRole('button', { name: `Square ${number}, empty` });
         await expect(emptySquare).toBeEmpty();
     }
-    await expect(page.getByRole('status')).toHaveText("X's turn");
+    await expect(page.getByRole('status')).toHaveText("Fork and Knife's turn");
     await play(page, 5);
-    await expect(square(page, 5)).toHaveText('X');
+    await expectPiece(page, 5, 'Fork and Knife', 'fork-and-knife.png');
 });
