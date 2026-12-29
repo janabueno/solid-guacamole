@@ -1,0 +1,14 @@
+{
+  "name": "solid-guacamole",
+  "private": true,
+  "scripts": {
+    "build": "node -e \"require('node:fs').cpSync('src', 'dist', { recursive: true })\"",
+    "lint": "html-validate \"src/**/*.html\"",
+    "pretest": "npm run build",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "html-validate": "11.30.0"
+  }
+}
