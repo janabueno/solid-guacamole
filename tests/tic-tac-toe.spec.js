@@ -99,3 +99,38 @@ test('turning the bot on during Avocado\'s turn makes it move right away', async
     await expectPiece(page, 1, 'Avocado', 'avocado.png');
     await expect(page.getByRole('status')).toHaveText("Fork and Knife's turn");
 });
+
+test('both player names appear in turn messages without restarting the round', async ({ page }) => {
+    await play(page, 5, 1);
+    await page.getByText('Settings', { exact: true }).click();
+    await page.getByLabel('Fork and Knife player name').fill('Fork Fan');
+    await page.getByLabel('Avocado player name').fill('Guac Fan');
+    await page.getByRole('button', { name: 'Apply settings' }).click();
+    await expectPiece(page, 5, 'Fork and Knife', 'fork-and-knife.png');
+    await expect(page.getByRole('status')).toHaveText("Fork Fan's turn");
+    await play(page, 3);
+    await expect(page.getByRole('status')).toHaveText("Guac Fan's turn");
+});
+
+test('the chosen opener can be the human or the bot, and changes wait for the next round', async ({ page }) => {
+    await page.addInitScript(() => { Math.random = () => 0; });
+    await page.goto(gameUrl);
+    await page.getByText('Settings', { exact: true }).click();
+    await page.getByLabel('Your piece against the bot').selectOption('avocado');
+    await page.getByLabel('First turn against the bot').selectOption('avocado');
+    await page.getByRole('button', { name: 'Apply settings' }).click();
+    await page.getByLabel('Play against bot').check();
+    await expect(page.getByRole('status')).toHaveText("Avocado's turn");
+    await play(page, 5);
+    await expectPiece(page, 5, 'Avocado', 'avocado.png');
+    await expectPiece(page, 1, 'Fork and Knife', 'fork-and-knife.png');
+
+    await page.getByLabel('Your piece against the bot').selectOption('fork-and-knife');
+    await page.getByRole('button', { name: 'Apply settings' }).click();
+    await play(page, 9);
+    await expectPiece(page, 9, 'Avocado', 'avocado.png');
+    await expectPiece(page, 2, 'Fork and Knife', 'fork-and-knife.png');
+    await page.getByRole('button', { name: 'Restart' }).click();
+    await expectPiece(page, 1, 'Avocado', 'avocado.png');
+    await expect(page.getByRole('status')).toHaveText("Fork and Knife's turn");
+});

@@ -1,0 +1,48 @@
+.player-settings {
+    margin-top: 1rem;
+    text-align: left;
+}
+
+.player-settings summary {
+    width: fit-content;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.player-settings form {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.player-settings input,
+.player-settings select,
+.player-settings button {
+    font: inherit;
+}
+
+.player-settings input[type="text"],
+.player-settings select {
+    min-width: 0;
+    padding: 0.35rem;
+}
+
+.player-settings button {
+    justify-self: start;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #38572b;
+    color: #fff;
+    cursor: pointer;
+}
+
+.player-settings :focus-visible {
+    outline: 3px solid #38572b;
+    outline-offset: 3px;
+}
+
+.player-settings .settings-message {
+    margin: 0;
+    font-size: 0.875rem;
+}

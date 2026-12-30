@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tic Tac Toe</title>
+    <link rel="stylesheet" href="../settings.css">
     <style>
         body {
             margin: 0;
@@ -38,6 +39,7 @@
             border-radius: 0.75rem;
             background: #fcf1cf;
             font-weight: 650;
+            overflow-wrap: anywhere;
         }
 
         #game-status[data-result="win"] {
@@ -133,7 +135,13 @@
             <button type="button" data-square="9" aria-label="Square 9, empty"></button>
         </div>
         <button type="button" id="restart">Restart</button>
+        <details class="player-settings">
+            <summary>Settings</summary>
+            <small>Names update right away. Bot piece and first-turn changes apply to the next round if a move has been made.</small>
+        </details>
+        <a href="../index.html">All games</a>
     </main>
+    <script src="../settings.js"></script>
     <script>
         const players = {
             X: { name: 'Fork and Knife', image: 'fork-and-knife.png' },
@@ -144,6 +152,20 @@
             [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
             [0, 4, 8], [2, 4, 6],            // Diagonals
         ];
+        function playerName(mark) {
+            const { forkName, avocadoName } = playerSettings.current;
+            return (mark === 'X' ? forkName : avocadoName) || players[mark].name;
+        }
+        function showTurn() {
+            gameStatus.textContent = `${playerName(currentPlayer)}'s turn`;
+        }
+        function applyRoundSettings() {
+            const { piece, firstPiece } = playerSettings.current;
+            humanMark = piece === 'avocado' ? 'O' : 'X';
+            currentPlayer = isBotEnabled() && firstPiece === 'avocado' ? 'O' : 'X';
+            showTurn();
+            playBotTurn();
+        }
         function setSquare(square, mark) {
             square.dataset.mark = mark;
             square.replaceChildren();
@@ -172,7 +194,7 @@
         function finishTurn() {
             const winner = checkWinner();
             if (winner) {
-                gameStatus.textContent = `${players[winner].name} wins!`;
+                gameStatus.textContent = `${playerName(winner)} wins!`;
                 gameStatus.dataset.result = 'win';
                 gameOver = true;
             } else if ([...squares].every(square => square.dataset.mark)) {
@@ -181,7 +203,7 @@
                 gameOver = true;
             } else {
                 currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
-                gameStatus.textContent = `${players[currentPlayer].name}'s turn`;
+                showTurn();
             }
         }
         function botMove() {
@@ -191,35 +213,48 @@
             setSquare(randomSquare, currentPlayer);
             finishTurn();
         }
+        function playBotTurn() {
+            if (!gameOver && isBotEnabled() && currentPlayer !== humanMark) botMove();
+        }
+        function isBoardEmpty() {
+            return [...squares].every(square => !square.dataset.mark);
+        }
 
-        let currentPlayer = 'X';
+        let currentPlayer;
         let gameOver = false;
+        let humanMark;
         const squares = document.querySelectorAll('#board button');
         const gameStatus = document.getElementById('game-status');
+        applyRoundSettings();
         for (const square of squares) {
             square.addEventListener('click', () => {
                 if (gameOver || square.dataset.mark) return;
                 setSquare(square, currentPlayer);
                 finishTurn();
-                if (!gameOver && isBotEnabled() && currentPlayer === 'O') {
-                    botMove();
-                }
+                playBotTurn();
             });
         }
-        // Turning the bot on during Avocado's turn lets it move right away.
         document.getElementById('game-bot').addEventListener('change', () => {
-            if (!gameOver && isBotEnabled() && currentPlayer === 'O') {
-                botMove();
+            if (isBoardEmpty()) {
+                applyRoundSettings();
+            } else {
+                playBotTurn();
+            }
+        });
+        document.addEventListener('playersettingschange', () => {
+            if (isBoardEmpty()) {
+                applyRoundSettings();
+            } else if (!gameOver) {
+                showTurn();
             }
         });
         document.getElementById('restart').addEventListener('click', () => {
             for (const square of squares) {
                 setSquare(square, '');
             }
-            currentPlayer = 'X';
-            gameStatus.textContent = `${players[currentPlayer].name}'s turn`;
             delete gameStatus.dataset.result;
             gameOver = false;
+            applyRoundSettings();
         });
     </script>
 </body>
