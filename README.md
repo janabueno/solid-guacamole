@@ -1,5 +1,9 @@
 # Solid Guacamole
 
+[![CI status](https://github.com/janabueno/solid-guacamole/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/janabueno/solid-guacamole/actions/workflows/ci.yml)
+[![GitHub Pages publishing status](https://github.com/janabueno/solid-guacamole/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/janabueno/solid-guacamole/actions/workflows/pages.yml)
+[![Dependabot Updates status](https://github.com/janabueno/solid-guacamole/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/janabueno/solid-guacamole/actions/workflows/dependabot/dependabot-updates)
+
 A collection of small browser games. The first is tic-tac-toe for two players sharing a computer, or one player against a bot that picks random squares.
 
 Play online at <https://janabueno.github.io/solid-guacamole/>, or open [`src/index.html`](src/index.html) in a browser to play locally. No server or account is needed.
