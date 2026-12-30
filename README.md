@@ -1,8 +1,16 @@
 # Solid Guacamole
 
-A collection of small browser games. The first is tic-tac-toe for two players sharing a computer, or one player against a bot that picks random squares. Fork and Knife goes first, and Avocado goes second.
+[![CI status](https://github.com/janabueno/solid-guacamole/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/janabueno/solid-guacamole/actions/workflows/ci.yml)
+[![GitHub Pages publishing status](https://github.com/janabueno/solid-guacamole/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/janabueno/solid-guacamole/actions/workflows/pages.yml)
+[![Dependabot Updates status](https://github.com/janabueno/solid-guacamole/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/janabueno/solid-guacamole/actions/workflows/dependabot/dependabot-updates)
+
+A collection of small browser games. The first is tic-tac-toe for two players sharing a computer, or one player against a bot that picks random squares.
 
 Play online at <https://janabueno.github.io/solid-guacamole/>, or open [`src/index.html`](src/index.html) in a browser to play locally. No server or account is needed.
+
+Open **Settings** on the home page or in a game to name the Fork and Knife and Avocado players. The names appear in turn and win messages. Against the bot, you can choose your piece and which piece starts. In two-player games, Fork and Knife always starts. Name changes apply immediately to the current turn; bot piece and first-turn changes wait for the next round if a move has already been made.
+
+On the hosted site, check **Remember my settings** and apply to save player names and bot preferences across the site in a 180-day cookie in this browser. Uncheck it and apply to remove the cookie. Without it (including when opening the site from a local file), changes last only until you leave or reload the page. The site does not use this cookie for analytics.
 
 ## Running the tests
 
