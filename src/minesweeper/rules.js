@@ -11,6 +11,7 @@ const minesweeper = (() => {
             generated: false,
             revealedSafe: 0,
             result: null,
+            explodedIndex: null,
         };
     }
 
@@ -52,6 +53,7 @@ const minesweeper = (() => {
         if (!game.generated) placeMines(game, index);
         if (cell.mine) {
             game.result = 'lost';
+            game.explodedIndex = index;
             return;
         }
 

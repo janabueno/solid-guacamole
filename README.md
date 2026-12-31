@@ -14,7 +14,7 @@ In Connect Four, choose a column to drop a piece and try to get four in a row ho
 
 In Dots and Boxes, take turns drawing a line between two neighboring dots on a 4 by 4 grid. Closing one or two boxes claims them with your character and a P1 or P2 badge, and you draw again. When all nine boxes are claimed, the player with the most boxes wins. It uses the same **Play against bot** switch and tomato and avocado player settings as Connect Four.
 
-In Minesweeper, reveal all 71 safe cells on a 9 by 9 board. Your first reveal is always safe. Numbers show how many of the eight surrounding cells contain mines. Turn on **Flag mode** to mark suspected mines without uncovering them; flags alone don't win. Use the cog to choose your name and tomato or avocado portrait.
+In Minesweeper, reveal all 71 safe cells on a 9 by 9 board. Your first reveal is always safe. Numbers show how many of the eight surrounding cells contain mines. Turn on **Flag mode** to mark suspected mines without uncovering them; flags alone don't win. Hitting a mine shows your exploding tomato or avocado on that cell and in your portrait. Use the cog to choose your name and tomato or avocado portrait.
 
 In Battleship, place five ships horizontally or vertically on a 10 by 10 board, or choose **Place fleet randomly**, then select **Ready**. Both hits and misses end your turn. Hit ships show the exploding tomato or avocado on both boards; target waters never show ships that have not been hit. Sink all five opposing ships to win. Turn off **Play against bot** to share a screen; pass it when the boards are covered before the next player opens their view. Battleship uses the shared tomato and avocado settings and keeps the current characters, side, and starting player once you place a ship.
 

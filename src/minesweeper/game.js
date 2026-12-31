@@ -20,10 +20,14 @@
         return button;
     });
 
+    function character() {
+        return playerSettings.current.players[0].character;
+    }
+
     function renderPlayer() {
         const name = playerSettings.playerName(0);
-        const character = playerSettings.current.players[0].character;
-        player.replaceChildren(renderCharacter(character), `${name} (${gameCharacters[character].label})`);
+        const portrait = renderCharacter(character(), { exploded: game.result === 'lost' });
+        player.replaceChildren(portrait, `${name} (${gameCharacters[character()].label})`);
         renderStatus();
     }
 
@@ -47,10 +51,11 @@
             let state = 'hidden';
             let label = state;
             let symbol = '';
+            const exploded = index === game.explodedIndex;
             if (game.result === 'lost' && cell.mine) {
                 state = 'mine';
-                label = cell.flagged ? 'mine, flagged' : state;
-                symbol = '*';
+                label = exploded ? 'mine, exploded' : cell.flagged ? 'mine, flagged' : state;
+                symbol = exploded ? '' : '*';
             } else if (cell.flagged) {
                 state = 'flagged';
                 label = state;
@@ -62,11 +67,12 @@
             }
             button.dataset.state = state;
             button.textContent = symbol;
+            if (exploded) button.append(renderCharacter(character(), { exploded: true }));
             button.setAttribute('aria-label', `Row ${row}, column ${column}: ${label}`);
             button.setAttribute('aria-disabled', Boolean(game.result || cell.revealed || (cell.flagged && !flagMode.checked)));
             button.tabIndex = cell.revealed || game.result ? -1 : 0;
         });
-        renderStatus();
+        renderPlayer();
     }
 
     flagMode.addEventListener('change', renderBoard);
