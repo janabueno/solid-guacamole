@@ -23,8 +23,10 @@ test.beforeAll(async () => {
         'settings.js': 'text/javascript',
         'settings.css': 'text/css',
         'characters.js': 'text/javascript',
-        'characters/tomato.svg': 'image/svg+xml',
-        'characters/avocado.svg': 'image/svg+xml',
+        'characters/tomato.png': 'image/png',
+        'characters/tomato-hit.png': 'image/png',
+        'characters/avocado.png': 'image/png',
+        'characters/avocado-hit.png': 'image/png',
         'tic-tac-toe/avocado.png': 'image/png',
         'tic-tac-toe/fork-and-knife.png': 'image/png',
     };
@@ -185,6 +187,20 @@ test('tomato and avocado player slots are saved separately from tic-tac-toe sett
     await expect(page.getByRole('status')).toContainText('Player 2 (you): place a ship');
     await page.getByRole('button', { name: 'Place fleet randomly' }).click();
     await expect(page.getByRole('group', { name: 'Your fleet' }).locator('[data-character="tomato"]')).toHaveCount(17);
+    const hostedArt = await page.evaluate(() => Promise.all(Object.values(gameCharacters)
+        .flatMap(({ image, explosionImage }) => [image, explosionImage])
+        .map(src => new Promise(resolve => {
+            const image = new Image();
+            image.onload = () => resolve(`${new URL(src).pathname} ${image.naturalWidth}`);
+            image.onerror = () => resolve(`${src} failed`);
+            image.src = src;
+        }))));
+    expect(hostedArt).toEqual([
+        '/solid-guacamole/characters/tomato.png 256',
+        '/solid-guacamole/characters/tomato-hit.png 256',
+        '/solid-guacamole/characters/avocado.png 256',
+        '/solid-guacamole/characters/avocado-hit.png 256',
+    ]);
     await page.getByRole('link', { name: 'All games' }).click();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await expect(page.getByLabel('Fork and Knife player name')).toHaveValue('Fork Fan');

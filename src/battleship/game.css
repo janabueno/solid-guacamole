@@ -103,10 +103,6 @@ button.square:focus-visible {
     background: #fff;
 }
 
-.hit .marker {
-    color: #9d221e;
-}
-
 .visually-hidden {
     position: absolute;
     width: 1px;
