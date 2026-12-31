@@ -1,0 +1,173 @@
+body {
+    margin: 0;
+    padding: clamp(0.5rem, 3vw, 1.5rem);
+    background: #f2f4e6;
+    color: #24341e;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: clamp(0.5rem, 3vw, 1.5rem);
+    border: 1px solid #d9dec9;
+    border-radius: 1.25rem;
+    background: #fffdf6;
+    text-align: center;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 6vw, 2.25rem);
+    line-height: 1.15;
+}
+
+.bot-toggle, .players li, .actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+#mode-help, #pending-settings {
+    margin: 0.25rem 0;
+    font-size: 0.875rem;
+}
+
+.players {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+}
+
+.players .character {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+#game-status {
+    margin: 0.5rem 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* Dot tracks double as the thickness of line buttons, so keep them touch friendly. */
+.board {
+    --dot: 2rem;
+    display: grid;
+    grid-template-columns: repeat(3, var(--dot) minmax(2.75rem, 1fr)) var(--dot);
+    grid-template-rows: repeat(3, var(--dot) minmax(2.75rem, auto)) var(--dot);
+    max-width: 22rem;
+    margin: 0.5rem auto 1rem;
+}
+
+.dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    place-self: center;
+    border-radius: 50%;
+    background: #24341e;
+}
+
+.line {
+    position: relative;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.line::before {
+    position: absolute;
+    border-radius: 999px;
+    background: #7f8e72;
+    content: "";
+}
+
+.line.horizontal::before {
+    inset: calc(50% - 0.1rem) -0.25rem;
+}
+
+.line.vertical::before {
+    inset: -0.25rem calc(50% - 0.1rem);
+}
+
+.line:not([aria-disabled="true"]):hover::before {
+    background: #38572b;
+}
+
+/* Drawn lines are thicker as well as darker. */
+.line.drawn.horizontal::before {
+    inset: calc(50% - 0.25rem) -0.25rem;
+}
+
+.line.drawn.vertical::before {
+    inset: -0.25rem calc(50% - 0.25rem);
+}
+
+.line.drawn::before {
+    background: #24341e;
+}
+
+.line[aria-disabled="true"] {
+    cursor: default;
+}
+
+.box {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+}
+
+.box[data-slot="0"] {
+    background: #fbe3dc;
+}
+
+.box[data-slot="1"] {
+    background: #e3efd6;
+}
+
+.box .character {
+    width: 70%;
+    height: 70%;
+}
+
+.badge {
+    position: absolute;
+    right: 0.125rem;
+    bottom: 0.125rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background: #24341e;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.actions button, .actions a {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #38572b;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.actions button:hover, .actions a:hover {
+    background: #294220;
+}
+
+main :focus-visible {
+    outline: 3px solid #38572b;
+    outline-offset: 2px;
+}

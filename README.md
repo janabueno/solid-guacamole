@@ -4,13 +4,15 @@
 [![GitHub Pages publishing status](https://github.com/janabueno/solid-guacamole/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/janabueno/solid-guacamole/actions/workflows/pages.yml)
 [![Dependabot Updates status](https://github.com/janabueno/solid-guacamole/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/janabueno/solid-guacamole/actions/workflows/dependabot/dependabot-updates)
 
-A collection of small browser games. Play Tic Tac Toe or Connect Four with two players sharing a computer, or against a bot that picks random legal moves.
+A collection of small browser games. Play Tic Tac Toe, Connect Four, or Dots and Boxes with two players sharing a computer, or against a bot that picks random legal moves.
 
 Play online at <https://janabueno.github.io/solid-guacamole/>, or open [`src/index.html`](src/index.html) in a browser to play locally. No server or account is needed.
 
 Open **Settings** with the cog in the top-right corner of the home page or a game. Press Escape or the close button to put it away. In Tic Tac Toe settings, name the Fork and Knife and Avocado players. The names appear in turn and win messages. Against the bot, you can choose your piece and which piece starts. In two-player games, Fork and Knife always starts. Name changes apply immediately to the current turn; bot piece and first-turn changes wait for the next round if a move has been made.
 
-In Connect Four, choose a column to drop a piece and try to get four in a row horizontally, vertically, or diagonally. Turn off **Play against bot** to play locally with a second player; switching modes starts a new game. In settings on the home page and in Connect Four, choose a name and a tomato or avocado character for each player, which player you are against the bot, and which player goes first. Names update immediately; after the first move, other changes wait until the next game. The two players always use different characters. Character artwork lives in [`src/characters/`](src/characters/) and is a placeholder that can be replaced by swapping those files.
+In Connect Four, choose a column to drop a piece and try to get four in a row horizontally, vertically, or diagonally. Turn off **Play against bot** to play locally with a second player; switching modes starts a new game. In settings on the home page, Connect Four, and Dots and Boxes, choose a name and a tomato or avocado character for each player, which player you are against the bot, and which player goes first. Names update immediately; after the first move, other changes wait until the next game. The two players always use different characters. Character artwork lives in [`src/characters/`](src/characters/) and is a placeholder that can be replaced by swapping those files.
+
+In Dots and Boxes, take turns drawing a line between two neighboring dots on a 4 by 4 grid. Closing one or two boxes claims them with your character and a P1 or P2 badge, and you draw again. When all nine boxes are claimed, the player with the most boxes wins. It uses the same **Play against bot** switch and tomato and avocado player settings as Connect Four.
 
 On the hosted site, check **Remember my settings** and apply to save all player names and preferences across the site in a 180-day cookie in this browser. Uncheck it and apply to remove the cookie. Without it (including when opening the site from a local file), changes last only until you leave or reload the page. The site does not use this cookie for analytics.
 
