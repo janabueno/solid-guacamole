@@ -116,6 +116,9 @@
 </head>
 
 <body>
+    <div class="player-settings" data-settings="tic-tac-toe">
+        <small>Names update right away. Bot piece and first-turn changes apply to the next round if a move has been made.</small>
+    </div>
     <main class="game">
         <h1>Tic Tac Toe</h1>
         <label class="bot-toggle">
@@ -135,12 +138,9 @@
             <button type="button" data-square="9" aria-label="Square 9, empty"></button>
         </div>
         <button type="button" id="restart">Restart</button>
-        <details class="player-settings">
-            <summary>Settings</summary>
-            <small>Names update right away. Bot piece and first-turn changes apply to the next round if a move has been made.</small>
-        </details>
         <a href="../index.html">All games</a>
     </main>
+    <script src="../characters.js"></script>
     <script src="../settings.js"></script>
     <script>
         const players = {

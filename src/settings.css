@@ -1,33 +1,116 @@
 .player-settings {
-    margin-top: 1rem;
-    text-align: left;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.5rem;
 }
 
-.player-settings summary {
-    width: fit-content;
-    font-weight: 650;
+.settings-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid #d9dec9;
+    border-radius: 999px;
+    background: #fffdf6;
+    color: #38572b;
     cursor: pointer;
 }
 
-.player-settings form {
+.settings-toggle:hover {
+    background: #e0eece;
+}
+
+.settings-toggle svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.settings-dialog {
+    width: min(26rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    position: fixed;
+    inset: 1rem 1rem auto auto;
+    z-index: 1;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid #d9dec9;
+    border-radius: 1.25rem;
+    background: #fffdf6;
+    color: #24341e;
+    box-shadow: 0 0.5rem 1.5rem rgb(36 52 30 / 20%);
+    text-align: left;
+}
+
+.settings-content {
+    padding: 1rem 1.25rem 1.25rem;
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.settings-header h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.settings-close {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.settings-close:hover {
+    background: #e0eece;
+}
+
+.settings-dialog form,
+.settings-dialog fieldset {
     display: grid;
     gap: 0.5rem;
+}
+
+.settings-dialog form {
     margin-top: 0.75rem;
 }
 
-.player-settings input,
-.player-settings select,
-.player-settings button {
+.settings-dialog fieldset {
+    margin: 0;
+    padding: 0.75rem;
+    border: 1px solid #d9dec9;
+    border-radius: 0.75rem;
+}
+
+.settings-dialog legend {
+    padding: 0 0.25rem;
+    font-weight: 650;
+}
+
+.settings-dialog input,
+.settings-dialog select,
+.settings-dialog button {
     font: inherit;
 }
 
-.player-settings input[type="text"],
-.player-settings select {
+.settings-dialog input[type="text"],
+.settings-dialog select {
     min-width: 0;
     padding: 0.35rem;
 }
 
-.player-settings button {
+.settings-dialog button[type="submit"] {
     justify-self: start;
     padding: 0.4rem 0.85rem;
     border: 1px solid transparent;
@@ -37,12 +120,13 @@
     cursor: pointer;
 }
 
-.player-settings :focus-visible {
+.settings-toggle:focus-visible,
+.settings-dialog :focus-visible {
     outline: 3px solid #38572b;
     outline-offset: 3px;
 }
 
-.player-settings .settings-message {
+.settings-dialog .settings-message {
     margin: 0;
     font-size: 0.875rem;
 }
