@@ -82,26 +82,27 @@ h1 {
     cursor: pointer;
 }
 
+/* Open lines are faint dashes so they cannot be mistaken for drawn lines. */
 .line::before {
     position: absolute;
-    border-radius: 999px;
-    background: #7f8e72;
     content: "";
 }
 
 .line.horizontal::before {
-    inset: calc(50% - 0.1rem) -0.25rem;
+    inset: calc(50% - 0.0625rem) 0.5rem;
+    background: repeating-linear-gradient(90deg, #a9b59b 0 0.3rem, transparent 0.3rem 0.55rem);
 }
 
 .line.vertical::before {
-    inset: -0.25rem calc(50% - 0.1rem);
+    inset: 0.5rem calc(50% - 0.0625rem);
+    background: repeating-linear-gradient(180deg, #a9b59b 0 0.3rem, transparent 0.3rem 0.55rem);
 }
 
 .line:not([aria-disabled="true"]):hover::before {
-    background: #38572b;
+    background: #6f8a5f;
 }
 
-/* Drawn lines are thicker as well as darker. */
+/* Drawn lines are solid, thicker, and darker. */
 .line.drawn.horizontal::before {
     inset: calc(50% - 0.25rem) -0.25rem;
 }
@@ -111,7 +112,22 @@ h1 {
 }
 
 .line.drawn::before {
+    border-radius: 999px;
     background: #24341e;
+}
+
+/* Lines and boxes take the color of the character who drew or claimed them. */
+.line.drawn[data-character="tomato"]::before {
+    background: #d63a24;
+}
+
+.line.drawn[data-character="avocado"]::before {
+    background: #2f6b1f;
+}
+
+/* A ring marks the most recent line so each move, including the bot's, is easy to follow. */
+.line.drawn.last::before {
+    box-shadow: 0 0 0 2px #fffdf6, 0 0 0 4px #24341e;
 }
 
 .line[aria-disabled="true"] {
@@ -125,11 +141,11 @@ h1 {
     aspect-ratio: 1;
 }
 
-.box[data-slot="0"] {
+.box[data-character="tomato"] {
     background: #fbe3dc;
 }
 
-.box[data-slot="1"] {
+.box[data-character="avocado"] {
     background: #e3efd6;
 }
 

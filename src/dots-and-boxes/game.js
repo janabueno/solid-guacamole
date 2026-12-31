@@ -11,6 +11,7 @@
     let game;
     let preferences;
     let botTimer = null;
+    let lastEdge = null;
 
     function edgeAt(orientation, row, column) {
         const button = document.createElement('button');
@@ -71,13 +72,15 @@
         lines.forEach((button, id) => {
             button.setAttribute('aria-disabled', String(locked || !legal.has(id)));
             button.classList.toggle('drawn', Object.hasOwn(game.edges, id));
+            button.classList.toggle('last', id === lastEdge);
+            button.dataset.character = Object.hasOwn(game.edges, id) ? character(game.edges[id]) : '';
         });
         boxes.forEach((row, r) => {
             row.forEach((box, c) => {
                 const slot = game.boxes[r][c];
                 box.setAttribute('aria-label', `Box row ${r + 1}, column ${c + 1}: ${slot === null ? 'empty' : playerLabel(slot)}`);
                 box.replaceChildren();
-                box.dataset.slot = slot === null ? '' : String(slot);
+                box.dataset.character = slot === null ? '' : character(slot);
                 if (slot !== null) {
                     const badge = document.createElement('span');
                     badge.className = 'badge';
@@ -121,7 +124,8 @@
         botTimer = setTimeout(() => {
             botTimer = null;
             if (dotsAndBoxes.isOver(game) || !isBotTurn()) return;
-            dotsAndBoxes.claimEdge(game, chooseDotsAndBoxesBotEdge(game));
+            lastEdge = chooseDotsAndBoxesBotEdge(game);
+            dotsAndBoxes.claimEdge(game, lastEdge);
             render();
             scheduleBot();
         }, botDelay);
@@ -129,6 +133,7 @@
 
     function play(id) {
         if (isBotTurn() || dotsAndBoxes.claimEdge(game, id) === null) return;
+        lastEdge = id;
         render();
         scheduleBot();
     }
@@ -137,6 +142,7 @@
         cancelBot();
         preferences = playerSettings.current;
         game = dotsAndBoxes.newGame(preferences.startingSlot);
+        lastEdge = null;
         render();
         scheduleBot();
     }

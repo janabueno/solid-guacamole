@@ -49,6 +49,8 @@ test('local players alternate and a drawn line cannot be drawn again', async ({ 
     await page.keyboard.press('Space');
     await expect(status(page)).toHaveText("Player 1 (Tomato)'s turn");
     await expect(allLines(page, true)).toHaveCount(2);
+    await expect(line(page, 'Horizontal', 1, 1)).toHaveAttribute('data-character', 'tomato');
+    await expect(line(page, 'Vertical', 3, 4)).toHaveAttribute('data-character', 'avocado');
 });
 
 test('closing one box scores it and grants another turn', async ({ page }) => {
@@ -124,6 +126,31 @@ test('the bot draws legal lines, takes bonus turns, and locks input while it pla
     await expect(status(page)).toHaveText("Player 1 (Tomato)'s turn");
     await expect(allLines(page, true)).toHaveCount(9);
     await expect(page.getByRole('listitem').filter({ hasText: 'Bot' })).toHaveText('Player 2 (Avocado) - Bot: 1 box');
+});
+
+test('every bot move draws exactly one new line and highlights it as the latest move', async ({ page }) => {
+    await page.evaluate(() => {
+        let seed = 7;
+        Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    });
+    const drawn = page.locator('.line.drawn');
+    const latest = page.locator('.line.last');
+    let total = 0;
+    while (total < 24) {
+        const open = allLines(page, false);
+        if (await open.count()) {
+            await open.first().click();
+        } else {
+            await page.clock.runFor(botDelay);
+        }
+        total++;
+        await expect(drawn).toHaveCount(total);
+        await expect(latest).toHaveCount(1);
+        await expect(latest).toHaveClass(/drawn/);
+    }
+    await expect(status(page)).toHaveText(/wins|Tie/);
+    await page.getByRole('button', { name: 'Restart' }).click();
+    await expect(latest).toHaveCount(0);
 });
 
 test('restarting or switching modes cancels a pending bot move', async ({ page }) => {
