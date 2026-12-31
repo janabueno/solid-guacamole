@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minesweeper</title>
+    <link rel="stylesheet" href="../settings.css">
+    <link rel="stylesheet" href="game.css">
+</head>
+
+<body>
+    <div class="player-settings" data-settings="solo"></div>
+    <main>
+        <h1>Minesweeper</h1>
+        <p>Reveal every safe cell without hitting a mine. Numbers count nearby mines, including diagonals. Turn on flag mode to mark or unmark a cell.</p>
+        <p id="player"></p>
+        <p id="game-status" role="status"></p>
+        <div class="controls">
+            <label><input type="checkbox" id="flag-mode"> Flag mode</label>
+            <p id="flag-count"></p>
+        </div>
+        <div class="board" role="group" aria-label="Minesweeper board"></div>
+        <div class="controls">
+            <button type="button" id="restart">Restart</button>
+            <a href="../index.html">All games</a>
+        </div>
+    </main>
+    <script src="../characters.js"></script>
+    <script src="../settings.js"></script>
+    <script src="rules.js"></script>
+    <script src="game.js"></script>
+</body>
+
+</html>
