@@ -81,7 +81,6 @@
         flagMode.checked = false;
         renderBoard();
     });
-    document.addEventListener('playersettingschange', renderPlayer);
-    renderPlayer();
+    document.addEventListener('playersettingschange', renderBoard);
     renderBoard();
 })();
