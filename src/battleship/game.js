@@ -2,6 +2,7 @@
     const botDelay = 400;
     const bot = document.querySelector('#game-bot');
     const status = document.querySelector('#game-status');
+    const battleStatus = document.querySelector('.battle-status');
     const shotResults = document.querySelector('#shot-results');
     const pending = document.querySelector('#pending-settings');
     const handoff = document.querySelector('#handoff');
@@ -113,6 +114,7 @@
         const focusedSquare = boards.contains(document.activeElement) ? document.activeElement.id : '';
         const { slot, phase, covered, fleets, winner } = game;
         const placing = phase === 'placement';
+        battleStatus.classList.toggle('battle-started', !placing);
         const length = fleetLengths[fleets[slot].ships.length];
         const next = playerSettings.current;
         pending.hidden = next.humanSlot === preferences.humanSlot &&
@@ -122,7 +124,6 @@
         handoff.hidden = !covered;
         controls.hidden = covered || !placing;
         ready.disabled = Boolean(length);
-        shotResults.hidden = game.results.length === 0;
         shotResults.textContent = game.results.map(({ shooter, square, result }) => {
             const text = { hit: 'hit.', miss: 'miss.', sunk: 'ship sunk!', victory: 'last ship sunk!' };
             return `${player(shooter)} fired at ${coordinate(square)}: ${text[result]}`;

@@ -111,11 +111,15 @@ test('hot-seat setup and turns remove private boards, with hits and misses both 
 test('a deterministic bot fires only at fresh squares; sinking the final ship locks the game', async ({ page }) => {
     await openWithClock(page);
     await randomize(page);
+    await expect(page.locator('#placement')).toBeHidden();
     const target = waters(page);
+    const targetTop = await target.evaluate(element => element.getBoundingClientRect().top + scrollY);
     await square(target, 'J10, fire').click();
     await expect(status(page)).toContainText('Player 1 (you) fired at J10: miss.');
     await expect(status(page)).toContainText('Player 2 (bot) is choosing a target.');
+    expect(await target.evaluate(element => element.getBoundingClientRect().top + scrollY)).toBeCloseTo(targetTop, 0);
     await expect(square(target, 'A1, fire')).toBeDisabled();
+    await expect(square(target, 'A2, fire')).toHaveCSS('filter', 'none');
     await page.clock.runFor(botDelay);
     await expect(status(page)).toContainText('Player 2 (bot) fired at A1: hit.');
     await expectArt(cell(fleet(page), 'A1, hit').locator('img'), 'tomato-hit.png');

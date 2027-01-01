@@ -8,7 +8,7 @@ test('home page links to tic-tac-toe', async ({ page }) => {
     await page.goto(pathToFileURL(path.join(__dirname, '..', 'dist', 'index.html')).href);
     await page.getByRole('link', { name: 'Tic Tac Toe' }).click();
     await expect(page.getByRole('heading', { name: 'Tic Tac Toe' })).toBeVisible();
-    await expect(page.getByRole('status')).toHaveText("Fork and Knife's turn");
+    await expect(page.getByRole('status')).toHaveText("Player 1's turn");
 });
 
 test('players can open Connect Four and return to the game list', async ({ page }) => {

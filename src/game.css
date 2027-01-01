@@ -1,13 +1,42 @@
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap");
+
+:root {
+    color-scheme: light;
+    --cream: #fff8dc;
+    --cream-deep: #f5e4b8;
+    --paper: #fffcf0;
+    --avocado: #72a843;
+    --avocado-dark: #477a2b;
+    --coral: #ef7158;
+    --coral-dark: #bd4434;
+    --gold: #f5b83e;
+    --teal: #4baeb7;
+    --brown: #593822;
+    --brown-soft: #79583e;
+    --focus: #157f8c;
+    --shadow: rgb(89 56 34 / 22%);
+    --font-playful: "Fredoka", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+}
+
 * {
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 body {
     margin: 0;
-    padding: clamp(0.75rem, 3vw, 1.5rem);
-    background: #f2f4e6;
-    color: #24341e;
-    font: 1rem/1.5 system-ui, sans-serif;
+    min-height: 100vh;
+    padding: clamp(1rem, 3vw, 2rem);
+    background-color: #e9f0d7;
+    background-image:
+        radial-gradient(circle at 10% 12%, rgb(255 255 255 / 65%) 0 0.45rem, transparent 0.5rem),
+        radial-gradient(circle at 88% 24%, rgb(245 184 62 / 22%) 0 0.75rem, transparent 0.8rem),
+        radial-gradient(circle at 18% 86%, rgb(75 174 183 / 18%) 0 0.9rem, transparent 0.95rem);
+    color: var(--brown);
+    font: 500 1rem/1.5 var(--font-playful);
 }
 
 .player-settings,
@@ -28,83 +57,151 @@ body.game-wide main {
 }
 
 main {
-    padding: clamp(0.75rem, 3vw, 1.5rem);
-    border: 1px solid #d9dec9;
-    border-radius: 1.25rem;
-    background: #fffdf6;
-    box-shadow: 0 0.5rem 1.5rem rgb(36 52 30 / 8%);
+    position: relative;
+    padding: clamp(1rem, 4vw, 1.75rem);
+    border: 3px solid var(--brown);
+    border-radius: 2rem;
+    background: var(--paper);
+    box-shadow:
+        inset 0 3px 0 rgb(255 255 255 / 90%),
+        0 0 0 6px var(--avocado),
+        0 0 0 9px var(--brown),
+        0 8px 0 9px var(--avocado-dark),
+        0 14px 1.5rem 8px var(--shadow);
     text-align: center;
 }
 
 h1 {
-    margin: 0;
-    font-size: clamp(1.75rem, 6vw, 2.25rem);
-    line-height: 1.15;
+    margin: 0 0 0.35rem;
+    color: var(--coral);
+    font-size: clamp(2rem, 7vw, 3.5rem);
+    font-weight: 700;
+    letter-spacing: 0.015em;
+    line-height: 1;
+    text-wrap: balance;
+    -webkit-text-stroke: 1.5px var(--brown);
+    text-shadow: 0 3px 0 rgb(89 56 34 / 20%);
 }
 
 .game-rules {
-    margin: 0.5rem auto 1rem;
+    margin: 0.65rem auto 1.25rem;
     max-width: 42rem;
+    color: var(--brown-soft);
 }
 
 .bot-toggle,
-.players li,
-.actions {
+.players li {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
 }
 
+.actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem 1.25rem;
+}
+
 .bot-toggle {
+    width: fit-content;
+    margin: 0.75rem auto;
+    padding: 0.55rem 0.9rem;
+    border: 2px solid var(--brown);
+    border-radius: 999px;
+    background: var(--cream);
+    box-shadow: 0 3px 0 var(--cream-deep);
     cursor: pointer;
+    font-weight: 600;
 }
 
 .bot-toggle input {
     width: 1.1rem;
     height: 1.1rem;
     margin: 0;
-    accent-color: #38572b;
+    accent-color: var(--avocado-dark);
     cursor: pointer;
 }
 
 #mode-help,
 #pending-settings {
     margin: 0.25rem 0;
+    color: var(--brown-soft);
     font-size: 0.875rem;
 }
 
 .game-status {
-    margin: 0.75rem 0;
-    padding: 0.65rem 0.75rem;
-    border: 1px solid #e5ce93;
-    border-radius: 0.75rem;
-    background: #fcf1cf;
-    font-weight: 650;
+    position: relative;
+    margin: 1rem auto;
+    padding: 0.7rem 1rem;
+    border: 2px solid var(--brown);
+    border-radius: 999px;
+    background: var(--cream);
+    box-shadow:
+        inset 0 2px 0 rgb(255 255 255 / 85%),
+        0 0 0 4px var(--coral),
+        0 0 0 6px var(--brown),
+        0 4px 0 6px var(--coral-dark);
+    font-weight: 700;
     overflow-wrap: anywhere;
 }
 
 .actions {
     flex-wrap: wrap;
-    margin-top: 1rem;
+    margin-top: 1.35rem;
 }
 
 .actions button,
-.actions a {
-    padding: 0.45rem 0.9rem;
-    border: 1px solid transparent;
+.actions a,
+.game-list a,
+.controls button,
+.controls a,
+.controls label {
+    position: relative;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 1.15rem;
+    border: 3px solid var(--brown);
     border-radius: 999px;
-    background: #38572b;
-    color: #fff;
+    background: var(--cream);
+    box-shadow:
+        inset 0 2px 0 rgb(255 255 255 / 85%),
+        0 0 0 3px var(--avocado),
+        0 0 0 5px var(--brown),
+        0 4px 0 5px var(--avocado-dark);
+    color: var(--brown);
     cursor: pointer;
     font: inherit;
-    font-weight: 650;
+    font-weight: 700;
     text-decoration: none;
+    transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 }
 
 .actions button:hover,
-.actions a:hover {
-    background: #294220;
+.actions a:hover,
+.game-list a:hover,
+.controls button:hover,
+.controls a:hover,
+.controls label:hover {
+    background: #fff3c5;
+    transform: translateY(-2px) rotate(-0.5deg);
+}
+
+.actions button:active,
+.actions a:active,
+.game-list a:active,
+.controls button:active,
+.controls a:active,
+.controls label:active {
+    box-shadow:
+        inset 0 2px 0 rgb(255 255 255 / 85%),
+        0 0 0 3px var(--avocado),
+        0 0 0 5px var(--brown),
+        0 1px 0 5px var(--avocado-dark);
+    transform: translateY(3px);
 }
 
 main button,
@@ -114,6 +211,108 @@ main input {
 }
 
 main :focus-visible {
-    outline: 3px solid #38572b;
-    outline-offset: 2px;
+    outline: 4px solid var(--focus);
+    outline-offset: 4px;
+}
+
+.actions button:disabled,
+.controls button:disabled,
+.settings-dialog button:disabled {
+    filter: saturate(0.55);
+}
+
+.home {
+    padding-top: clamp(1rem, 4vw, 2.5rem);
+}
+
+.home main {
+    width: min(100%, 32rem);
+}
+
+.home .player-settings {
+    width: min(100%, 32rem);
+    margin-bottom: 0.65rem;
+}
+
+.home-characters {
+    display: flex;
+    min-height: 5.5rem;
+    align-items: end;
+    justify-content: center;
+    margin: 0.75rem 0 0.25rem;
+}
+
+.home-characters img {
+    width: clamp(3.5rem, 14vw, 5.75rem);
+    height: clamp(3.5rem, 14vw, 5.75rem);
+    margin-inline: -0.45rem;
+    object-fit: contain;
+    filter: drop-shadow(0 5px 3px rgb(89 56 34 / 22%));
+}
+
+.home-characters img:nth-child(even) {
+    transform: translateY(-0.6rem) rotate(4deg);
+}
+
+.home-characters img:nth-child(odd) {
+    transform: rotate(-4deg);
+}
+
+.home-intro {
+    max-width: 30ch;
+    margin: 0.5rem auto 1.25rem;
+    color: var(--brown-soft);
+}
+
+.game-list {
+    display: grid;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0.35rem;
+    list-style: none;
+}
+
+.game-list li:nth-child(2n) a {
+    box-shadow:
+        inset 0 2px 0 rgb(255 255 255 / 85%),
+        0 0 0 3px var(--coral),
+        0 0 0 5px var(--brown),
+        0 4px 0 5px var(--coral-dark);
+}
+
+.game-list li:nth-child(3n) a {
+    box-shadow:
+        inset 0 2px 0 rgb(255 255 255 / 85%),
+        0 0 0 3px var(--gold),
+        0 0 0 5px var(--brown),
+        0 4px 0 5px #c67b24;
+}
+
+@media (max-width: 30rem) {
+    body {
+        padding: 0.85rem 0.7rem 1.5rem;
+    }
+
+    main {
+        border-radius: 1.5rem;
+        box-shadow:
+            inset 0 3px 0 rgb(255 255 255 / 90%),
+            0 0 0 4px var(--avocado),
+            0 0 0 7px var(--brown),
+            0 6px 0 7px var(--avocado-dark),
+            0 12px 1rem 6px var(--shadow);
+    }
+
+    .game-status {
+        border-radius: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
 }

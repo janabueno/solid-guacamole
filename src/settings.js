@@ -9,7 +9,6 @@ const playerSettings = (() => {
     const canSave = isHttps || isLocalServer;
     const cookieName = 'solid-guacamole-settings';
     const cookieScope = `Path=${sitePath}; SameSite=Strict${isHttps ? '; Secure' : ''}`;
-    const defaultPiece = 'fork-and-knife';
     const characterIds = Object.keys(gameCharacters);
     const slots = [0, 1];
     const container = document.querySelector('.player-settings');
@@ -20,10 +19,6 @@ const playerSettings = (() => {
     function readCookie() {
         return document.cookie.split(';').map(cookie => cookie.trimStart()).find(cookie => cookie.startsWith(`${cookieName}=`))
             ?.slice(cookieName.length + 1);
-    }
-
-    function isPiece(value) {
-        return value === defaultPiece || value === 'avocado';
     }
 
     function isName(value) {
@@ -52,9 +47,6 @@ const playerSettings = (() => {
     // Player slots are the stable identity in character games; characters are cosmetic.
     function savedPlayerPreferences(saved) {
         const { players, humanSlot, startingSlot } = saved;
-        if (players === undefined && humanSlot === undefined && startingSlot === undefined) {
-            return defaultPlayerPreferences();
-        }
         if (Array.isArray(players) && players.length === slots.length &&
             players.every(player => isName(player?.name) && isCharacter(player.character)) &&
             players[0].character !== players[1].character &&
@@ -65,8 +57,32 @@ const playerSettings = (() => {
                 startingSlot,
             };
         }
-        console.warn('Saved character player settings could not be read.');
-        return defaultPlayerPreferences();
+        if (isName(saved.forkName) && isName(saved.avocadoName) &&
+            ['fork-and-knife', 'avocado'].includes(saved.piece) &&
+            ['fork-and-knife', 'avocado'].includes(saved.firstPiece)) {
+            return {
+                players: [
+                    { name: saved.forkName, character: 'fork-and-knife' },
+                    { name: saved.avocadoName, character: 'avocado' },
+                ],
+                humanSlot: saved.piece === 'fork-and-knife' ? 0 : 1,
+                startingSlot: saved.firstPiece === 'fork-and-knife' ? 0 : 1,
+            };
+        }
+        if (isName(saved.name) && ['fork-and-knife', 'avocado'].includes(saved.piece)) {
+            const humanSlot = saved.piece === 'fork-and-knife' ? 0 : 1;
+            const preferences = {
+                players: [
+                    { name: '', character: 'fork-and-knife' },
+                    { name: '', character: 'avocado' },
+                ],
+                humanSlot,
+                startingSlot: 0,
+            };
+            preferences.players[humanSlot].name = saved.name;
+            return preferences;
+        }
+        return null;
     }
 
     function savedPreferences() {
@@ -75,26 +91,8 @@ const playerSettings = (() => {
         if (cookie === undefined) return null;
         try {
             const saved = JSON.parse(decodeURIComponent(cookie));
-            if (isPiece(saved?.piece)) {
-                if (isName(saved.forkName) && isName(saved.avocadoName) && isPiece(saved.firstPiece)) {
-                    return {
-                        forkName: saved.forkName,
-                        avocadoName: saved.avocadoName,
-                        piece: saved.piece,
-                        firstPiece: saved.firstPiece,
-                        ...savedPlayerPreferences(saved),
-                    };
-                }
-                if (isName(saved.name)) {
-                    return {
-                        forkName: saved.piece === defaultPiece ? saved.name : '',
-                        avocadoName: saved.piece === 'avocado' ? saved.name : '',
-                        piece: saved.piece,
-                        firstPiece: defaultPiece,
-                        ...defaultPlayerPreferences(),
-                    };
-                }
-            }
+            const preferences = savedPlayerPreferences(saved);
+            if (preferences) return preferences;
         } catch (error) {
             if (!(error instanceof SyntaxError || error instanceof URIError)) throw error;
         }
@@ -107,11 +105,9 @@ const playerSettings = (() => {
     }
 
     function characterOptions() {
-        return characterIds.map(id => {
-            const supported = supportedCharacterIds.includes(id);
-            const suffix = supported ? '' : ` (no ${requiredExpression} artwork)`;
-            return `<option value="${id}"${supported ? '' : ' disabled'}>${escapeHtml(gameCharacters[id].label + suffix)}</option>`;
-        }).join('');
+        return supportedCharacterIds
+            .map(id => `<option value="${id}">${escapeHtml(gameCharacters[id].label)}</option>`)
+            .join('');
     }
 
     function slotOptions() {
@@ -119,24 +115,6 @@ const playerSettings = (() => {
     }
 
     const sectionMarkup = {
-        'tic-tac-toe': `
-            <fieldset>
-                <legend>Tic Tac Toe</legend>
-                <label for="fork-name">Fork and Knife player name (optional)</label>
-                <input id="fork-name" type="text" maxlength="24" autocomplete="off">
-                <label for="avocado-name">Avocado player name (optional)</label>
-                <input id="avocado-name" type="text" maxlength="24" autocomplete="off">
-                <label for="player-piece">Your piece against the bot</label>
-                <select id="player-piece">
-                    <option value="fork-and-knife">Fork and Knife</option>
-                    <option value="avocado">Avocado</option>
-                </select>
-                <label for="first-piece">First turn against the bot</label>
-                <select id="first-piece">
-                    <option value="fork-and-knife">Fork and Knife</option>
-                    <option value="avocado">Avocado</option>
-                </select>
-            </fieldset>`,
         players: `
             <fieldset>
                 <legend>Two-player character games</legend>
@@ -195,13 +173,7 @@ const playerSettings = (() => {
 
     const saved = savedPreferences();
     let rememberApplied = Boolean(saved);
-    const initial = saved ?? {
-        forkName: '',
-        avocadoName: '',
-        piece: defaultPiece,
-        firstPiece: defaultPiece,
-        ...defaultPlayerPreferences(),
-    };
+    const initial = saved ?? defaultPlayerPreferences();
     const normalized = normalizeForPage(initial);
     let current = normalized.preferences;
 
@@ -243,12 +215,6 @@ const playerSettings = (() => {
 
     function fillForm() {
         remember.checked = rememberApplied;
-        if (sections.includes('tic-tac-toe')) {
-            field('fork-name').value = current.forkName;
-            field('avocado-name').value = current.avocadoName;
-            field('player-piece').value = current.piece;
-            field('first-piece').value = current.firstPiece;
-        }
         for (const slot of slots) {
             if (!field(`player-${slot + 1}-name`)) continue;
             field(`player-${slot + 1}-name`).value = current.players[slot].name;
@@ -262,12 +228,6 @@ const playerSettings = (() => {
 
     function readForm() {
         const next = structuredClone(current);
-        if (sections.includes('tic-tac-toe')) {
-            next.forkName = field('fork-name').value.trim();
-            next.avocadoName = field('avocado-name').value.trim();
-            next.piece = field('player-piece').value;
-            next.firstPiece = field('first-piece').value;
-        }
         for (const slot of slots) {
             if (!field(`player-${slot + 1}-name`)) continue;
             next.players[slot] = {
