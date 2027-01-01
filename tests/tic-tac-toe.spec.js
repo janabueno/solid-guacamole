@@ -18,7 +18,8 @@ async function expectPiece(page, number, name, filename) {
     const markedSquare = page.getByRole('button', { name: `Square ${number}, ${name}`, exact: true });
     const image = markedSquare.locator('img');
     await expect(image).toBeVisible();
-    await expect(image).toHaveAttribute('src', filename);
+    const source = filename instanceof RegExp ? filename : new RegExp(`/characters/${filename.replaceAll('.', '\\.')}$`);
+    await expect(image).toHaveAttribute('src', source);
     await expect.poll(() => image.evaluate(element => element.naturalWidth)).toBe(256);
 }
 
@@ -74,6 +75,22 @@ test.describe('against the bot', () => {
         await page.addInitScript(() => { Math.random = () => 0; });
         await page.goto(gameUrl);
         await page.getByLabel('Play against bot').check();
+    });
+
+    test('the bot pauses before moving and locks the board while it chooses', async ({ page }) => {
+        await page.clock.install({ time: new Date('2027-01-01T00:00:00Z') });
+        await page.clock.pauseAt(new Date('2027-01-01T00:01:00Z'));
+        await page.addInitScript(() => { Math.random = () => 0; });
+        await page.goto(gameUrl);
+        await page.getByLabel('Play against bot').check();
+        await square(page, 5).click();
+        await expect(page.getByRole('status')).toHaveText('Avocado is choosing a move.');
+        await expect(square(page, 1)).toHaveAttribute('aria-disabled', 'true');
+        await expect(square(page, 1)).toBeEmpty();
+        await page.clock.runFor(399);
+        await expect(square(page, 1)).toBeEmpty();
+        await page.clock.runFor(1);
+        await expectPiece(page, 1, 'Avocado', /\/characters\/avocado\.png$/);
     });
 
     test('the bot answers each move as Avocado', async ({ page }) => {

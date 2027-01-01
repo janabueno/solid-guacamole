@@ -6,16 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minesweeper</title>
     <link rel="stylesheet" href="../settings.css">
+    <link rel="stylesheet" href="../game.css">
     <link rel="stylesheet" href="game.css">
 </head>
 
 <body>
-    <div class="player-settings" data-settings="solo"></div>
+    <div class="player-settings" data-settings="solo" data-character-expression="exploded"></div>
     <main>
         <h1>Minesweeper</h1>
-        <p>Reveal every safe cell without hitting a mine. Numbers count nearby mines, including diagonals. Turn on flag mode to mark or unmark a cell.</p>
+        <p class="game-rules">Reveal every safe cell without hitting a mine. Numbers count nearby mines, including diagonals. Turn on flag mode to mark or unmark a cell.</p>
         <p id="player"></p>
-        <p id="game-status" role="status"></p>
+        <p id="game-status" class="game-status" role="status"></p>
         <div class="controls">
             <label><input type="checkbox" id="flag-mode"> Flag mode</label>
             <p id="flag-count"></p>

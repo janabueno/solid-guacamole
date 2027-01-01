@@ -1,4 +1,5 @@
 (() => {
+    const botDelay = 400;
     const bot = document.querySelector('#game-bot');
     const status = document.querySelector('#game-status');
     const shotResults = document.querySelector('#shot-results');
@@ -200,7 +201,7 @@
         if (!bot.checked || game.phase !== 'battle' || game.winner !== null || !isBotTurn()) return;
         botTimer = setTimeout(() => {
             fire(chooseBattleshipBotShot(game.fleets[preferences.humanSlot]));
-        }, 350);
+        }, botDelay);
     }
 
     function restart() {

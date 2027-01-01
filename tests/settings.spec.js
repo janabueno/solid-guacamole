@@ -10,6 +10,10 @@ test.beforeAll(async () => {
     const files = {
         'index.html': 'text/html',
         'tic-tac-toe/index.html': 'text/html',
+        'tic-tac-toe/game.css': 'text/css',
+        'tic-tac-toe/rules.js': 'text/javascript',
+        'tic-tac-toe/bot.js': 'text/javascript',
+        'tic-tac-toe/game.js': 'text/javascript',
         'connect-four/index.html': 'text/html',
         'connect-four/game.css': 'text/css',
         'connect-four/rules.js': 'text/javascript',
@@ -22,11 +26,13 @@ test.beforeAll(async () => {
         'battleship/game.js': 'text/javascript',
         'settings.js': 'text/javascript',
         'settings.css': 'text/css',
+        'game.css': 'text/css',
         'characters.js': 'text/javascript',
         'characters/tomato.png': 'image/png',
         'characters/tomato-hit.png': 'image/png',
         'characters/avocado.png': 'image/png',
         'characters/avocado-hit.png': 'image/png',
+        'characters/fork-and-knife.png': 'image/png',
         'tic-tac-toe/avocado.png': 'image/png',
         'tic-tac-toe/fork-and-knife.png': 'image/png',
     };
@@ -159,7 +165,7 @@ test('the settings cog opens a dialog that closes with Escape and returns focus'
     await expect(cog).toBeFocused();
 });
 
-test('tomato and avocado player slots are saved separately from tic-tac-toe settings', async ({ page }) => {
+test('character player slots are saved separately from tic-tac-toe settings', async ({ page }) => {
     await page.goto(homeUrl);
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByLabel('Player 1 name').fill('Tom');
@@ -188,7 +194,7 @@ test('tomato and avocado player slots are saved separately from tic-tac-toe sett
     await page.getByRole('button', { name: 'Place fleet randomly' }).click();
     await expect(page.getByRole('group', { name: 'Your fleet' }).locator('[data-character="tomato"]')).toHaveCount(17);
     const hostedArt = await page.evaluate(() => Promise.all(Object.values(gameCharacters)
-        .flatMap(({ image, explosionImage }) => [image, explosionImage])
+        .flatMap(({ image, explosionImage }) => [image, explosionImage].filter(Boolean))
         .map(src => new Promise(resolve => {
             const image = new Image();
             image.onload = () => resolve(`${new URL(src).pathname} ${image.naturalWidth}`);
@@ -200,6 +206,7 @@ test('tomato and avocado player slots are saved separately from tic-tac-toe sett
         '/solid-guacamole/characters/tomato-hit.png 256',
         '/solid-guacamole/characters/avocado.png 256',
         '/solid-guacamole/characters/avocado-hit.png 256',
+        '/solid-guacamole/characters/fork-and-knife.png 256',
     ]);
     await page.getByRole('link', { name: 'All games' }).click();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
@@ -209,6 +216,27 @@ test('tomato and avocado player slots are saved separately from tic-tac-toe sett
     await expect(page.getByLabel('Player 2 character')).toHaveValue('tomato');
     await expect(page.getByLabel('Your player against the bot')).toHaveValue('1');
     await expect(page.getByLabel('Who moves first')).toHaveValue('1');
+});
+
+test('Fork and Knife is available for normal artwork games but prompts for a change when exploded artwork is required', async ({ page }) => {
+    await page.goto(homeUrl);
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.getByLabel('Player 1 character').selectOption('fork-and-knife');
+    await page.getByLabel('Remember my settings').check();
+    await page.getByRole('button', { name: 'Apply settings' }).click();
+
+    await page.goto(homeUrl.replace('index.html', 'connect-four/index.html'));
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await expect(page.getByLabel('Player 1 character')).toHaveValue('fork-and-knife');
+    await page.getByRole('button', { name: 'Close settings' }).click();
+    await expect(page.getByText('Player 1 (Fork and Knife) - You')).toBeVisible();
+
+    await page.goto(homeUrl.replace('index.html', 'battleship/index.html'));
+    const dialog = page.getByRole('dialog', { name: 'Settings' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText(/Fork and Knife cannot be used.+exploded artwork/)).toBeVisible();
+    await expect(dialog.getByLabel('Player 1 character')).toHaveValue('tomato');
+    await expect(dialog.getByLabel('Player 1 character').getByRole('option', { name: 'Fork and Knife (no exploded artwork)' })).toBeDisabled();
 });
 
 test('unreadable player slots fall back to defaults without losing tic-tac-toe names', async ({ page, context }) => {

@@ -1,39 +1,3 @@
-body {
-    margin: 0;
-    padding: clamp(0.5rem, 3vw, 1.5rem);
-    background: #f2f4e6;
-    color: #24341e;
-    font: 1rem/1.5 system-ui, sans-serif;
-}
-
-main {
-    max-width: 32rem;
-    margin: 0 auto;
-    padding: clamp(0.5rem, 3vw, 1.5rem);
-    border: 1px solid #d9dec9;
-    border-radius: 1.25rem;
-    background: #fffdf6;
-    text-align: center;
-}
-
-h1 {
-    margin: 0;
-    font-size: clamp(1.75rem, 6vw, 2.25rem);
-    line-height: 1.15;
-}
-
-.bot-toggle, .players li, .actions {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-}
-
-#mode-help, #pending-settings {
-    margin: 0.25rem 0;
-    font-size: 0.875rem;
-}
-
 .players {
     display: flex;
     flex-wrap: wrap;
@@ -48,12 +12,6 @@ h1 {
     flex: none;
     width: 1.5rem;
     height: 1.5rem;
-}
-
-#game-status {
-    margin: 0.5rem 0;
-    font-weight: 700;
-    overflow-wrap: anywhere;
 }
 
 .board {
@@ -99,28 +57,17 @@ h1 {
     cursor: default;
 }
 
-.board button, .actions button, .actions a {
+.board button {
     border: 1px solid transparent;
     background: #38572b;
     color: #fff;
     cursor: pointer;
     font: inherit;
     font-weight: 650;
-    text-decoration: none;
 }
 
-.board button:not([aria-disabled="true"]):hover, .actions button:hover, .actions a:hover {
+.board button:not([aria-disabled="true"]):hover {
     background: #294220;
-}
-
-.actions button, .actions a {
-    padding: 0.45rem 0.9rem;
-    border-radius: 999px;
-}
-
-main :focus-visible {
-    outline: 3px solid #38572b;
-    outline-offset: 2px;
 }
 
 .cell-label {

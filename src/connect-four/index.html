@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Connect Four</title>
     <link rel="stylesheet" href="../settings.css">
+    <link rel="stylesheet" href="../game.css">
     <link rel="stylesheet" href="game.css">
 </head>
 
@@ -13,7 +14,7 @@
     <div class="player-settings" data-settings="players"></div>
     <main>
         <h1>Connect Four</h1>
-        <p>Choose a column to drop a piece. Get four in a row across, down, or diagonally.</p>
+        <p class="game-rules">Choose a column to drop a piece. Get four in a row across, down, or diagonally.</p>
         <label class="bot-toggle">
             <input type="checkbox" id="game-bot" checked aria-describedby="mode-help">
             Play against bot
@@ -23,7 +24,7 @@
             <li id="player-one"></li>
             <li id="player-two"></li>
         </ul>
-        <p id="game-status" role="status"></p>
+        <p id="game-status" class="game-status" role="status"></p>
         <p id="pending-settings" hidden>Character, side, and starting player changes apply to the next game.</p>
         <table class="board" aria-label="Connect Four board">
             <thead></thead>

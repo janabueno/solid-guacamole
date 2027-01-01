@@ -12,6 +12,10 @@ const playerSettings = (() => {
     const defaultPiece = 'fork-and-knife';
     const characterIds = Object.keys(gameCharacters);
     const slots = [0, 1];
+    const container = document.querySelector('.player-settings');
+    const sections = (container.dataset.settings ?? '').split(/\s+/).filter(Boolean);
+    const requiredExpression = container.dataset.characterExpression || 'normal';
+    const supportedCharacterIds = characterIds.filter(id => characterSupports(id, requiredExpression));
 
     function readCookie() {
         return document.cookie.split(';').map(cookie => cookie.trimStart()).find(cookie => cookie.startsWith(`${cookieName}=`))
@@ -34,10 +38,6 @@ const playerSettings = (() => {
         return typeof value === 'string' && Object.hasOwn(gameCharacters, value);
     }
 
-    function otherCharacter(characterId) {
-        return characterIds.find(id => id !== characterId);
-    }
-
     function defaultPlayerPreferences() {
         return {
             players: [
@@ -49,7 +49,7 @@ const playerSettings = (() => {
         };
     }
 
-    // Player slots are the stable identity in the tomato and avocado games; characters are cosmetic.
+    // Player slots are the stable identity in character games; characters are cosmetic.
     function savedPlayerPreferences(saved) {
         const { players, humanSlot, startingSlot } = saved;
         if (players === undefined && humanSlot === undefined && startingSlot === undefined) {
@@ -65,7 +65,7 @@ const playerSettings = (() => {
                 startingSlot,
             };
         }
-        console.warn('Saved tomato and avocado player settings could not be read.');
+        console.warn('Saved character player settings could not be read.');
         return defaultPlayerPreferences();
     }
 
@@ -107,7 +107,11 @@ const playerSettings = (() => {
     }
 
     function characterOptions() {
-        return characterIds.map(id => `<option value="${id}">${escapeHtml(gameCharacters[id].label)}</option>`).join('');
+        return characterIds.map(id => {
+            const supported = supportedCharacterIds.includes(id);
+            const suffix = supported ? '' : ` (no ${requiredExpression} artwork)`;
+            return `<option value="${id}"${supported ? '' : ' disabled'}>${escapeHtml(gameCharacters[id].label + suffix)}</option>`;
+        }).join('');
     }
 
     function slotOptions() {
@@ -135,7 +139,7 @@ const playerSettings = (() => {
             </fieldset>`,
         players: `
             <fieldset>
-                <legend>Tomato and Avocado games</legend>
+                <legend>Two-player character games</legend>
                 ${slots.map(slot => `
                 <label for="player-${slot + 1}-name">Player ${slot + 1} name (optional)</label>
                 <input id="player-${slot + 1}-name" type="text" maxlength="24" autocomplete="off">
@@ -156,22 +160,50 @@ const playerSettings = (() => {
             </fieldset>`,
     };
 
-    const container = document.querySelector('.player-settings');
-    const sections = (container.dataset.settings ?? '').split(/\s+/).filter(Boolean);
     if (sections.length === 0 || sections.some(section => !Object.hasOwn(sectionMarkup, section)) ||
         (sections.includes('players') && sections.includes('solo'))) {
         throw new Error(`Unsupported data-settings value: "${container.dataset.settings ?? ''}"`);
     }
+    if ((sections.includes('players') && supportedCharacterIds.length < 2) ||
+        (sections.includes('solo') && supportedCharacterIds.length < 1)) {
+        throw new Error(`Not enough characters support the ${requiredExpression} expression.`);
+    }
+
+    function otherCharacter(characterId) {
+        return supportedCharacterIds.find(id => id !== characterId);
+    }
+
+    function normalizeForPage(preferences) {
+        if (!sections.includes('players') && !sections.includes('solo')) return { preferences, replaced: [] };
+        const next = structuredClone(preferences);
+        const replaced = [];
+        const activeSlots = sections.includes('solo') ? [0] : slots;
+        const used = new Set();
+        for (const slot of activeSlots) {
+            const selected = next.players[slot].character;
+            if (supportedCharacterIds.includes(selected) && !used.has(selected)) {
+                used.add(selected);
+                continue;
+            }
+            const replacement = supportedCharacterIds.find(id => !used.has(id));
+            replaced.push(gameCharacters[selected].label);
+            next.players[slot].character = replacement;
+            used.add(replacement);
+        }
+        return { preferences: next, replaced };
+    }
 
     const saved = savedPreferences();
     let rememberApplied = Boolean(saved);
-    let current = saved ?? {
+    const initial = saved ?? {
         forkName: '',
         avocadoName: '',
         piece: defaultPiece,
         firstPiece: defaultPiece,
         ...defaultPlayerPreferences(),
     };
+    const normalized = normalizeForPage(initial);
+    let current = normalized.preferences;
 
     const pageNotes = [...container.childNodes];
     container.innerHTML = `
@@ -253,6 +285,13 @@ const playerSettings = (() => {
         return next;
     }
 
+    function incompatibleCharacters(preferences) {
+        const activeSlots = sections.includes('solo') ? [0] : sections.includes('players') ? slots : [];
+        return activeSlots
+            .map(slot => preferences.players[slot].character)
+            .filter(id => !supportedCharacterIds.includes(id));
+    }
+
     // Both players always use different characters, so picking one swaps the other.
     if (sections.includes('players')) {
         for (const slot of slots) {
@@ -291,7 +330,13 @@ const playerSettings = (() => {
 
     form.addEventListener('submit', event => {
         event.preventDefault();
-        current = readForm();
+        const next = readForm();
+        const incompatible = incompatibleCharacters(next);
+        if (incompatible.length) {
+            message.textContent = `${gameCharacters[incompatible[0]].label} cannot be used in this game because it needs ${requiredExpression} artwork. Choose another character.`;
+            return;
+        }
+        current = next;
         rememberApplied = remember.checked;
         fillForm();
         let notice = 'Settings applied for this page.';
@@ -311,9 +356,15 @@ const playerSettings = (() => {
         container.dispatchEvent(new Event('playersettingschange', { bubbles: true }));
     });
 
+    if (normalized.replaced.length) {
+        message.textContent = `${[...new Set(normalized.replaced)].join(' and ')} cannot be used in this game because it needs ${requiredExpression} artwork. Choose a compatible character and apply settings.`;
+        dialog.show();
+        toggle.setAttribute('aria-expanded', 'true');
+    }
+
     return {
         get current() { return structuredClone(current); },
-        // Display name for a tomato and avocado game player slot (0 or 1).
+        // Display name for a character game player slot (0 or 1).
         playerName(slot) {
             if (!isSlot(slot)) throw new Error(`Unknown player slot: ${slot}`);
             return current.players[slot].name || `Player ${slot + 1}`;

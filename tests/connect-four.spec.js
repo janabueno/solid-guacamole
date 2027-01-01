@@ -70,6 +70,21 @@ test('the bot skips a full column even when it would have been the random choice
     await expect(status(page)).toHaveText("Player 1 (Tomato)'s turn");
 });
 
+test('the bot pauses before moving and locks every column while it chooses', async ({ page }) => {
+    await page.clock.install({ time: new Date('2027-01-01T00:00:00Z') });
+    await page.clock.pauseAt(new Date('2027-01-01T00:01:00Z'));
+    await page.reload();
+    await column(page, 1).click();
+    await expect(status(page)).toHaveText('Player 2 (Avocado) is choosing a move.');
+    await expect(page.getByRole('button', { name: /Drop in column/, disabled: true })).toHaveCount(7);
+    await expect(pieces(page)).toHaveCount(1);
+    await page.clock.runFor(399);
+    await expect(pieces(page)).toHaveCount(1);
+    await page.clock.runFor(1);
+    await expect(pieces(page)).toHaveCount(2);
+    await expect(status(page)).toHaveText("Player 1 (Tomato)'s turn");
+});
+
 test('names update during play while characters, human side and starting player wait for restart', async ({ page }) => {
     await column(page, 1).click();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
