@@ -4,6 +4,7 @@ const { expect, test } = require('@playwright/test');
 
 const home = pathToFileURL(path.join(__dirname, '..', 'dist', 'index.html')).href;
 const game = pathToFileURL(path.join(__dirname, '..', 'dist', 'battleship', 'index.html')).href;
+const botDelay = 400;
 const status = page => page.getByRole('status');
 const fleet = page => page.getByRole('group', { name: 'Your fleet' });
 const waters = page => page.getByRole('group', { name: 'Target waters' });
@@ -115,7 +116,7 @@ test('a deterministic bot fires only at fresh squares; sinking the final ship lo
     await expect(status(page)).toContainText('Player 1 (you) fired at J10: miss.');
     await expect(status(page)).toContainText('Player 2 (bot) is choosing a target.');
     await expect(square(target, 'A1, fire')).toBeDisabled();
-    await page.clock.runFor(350);
+    await page.clock.runFor(botDelay);
     await expect(status(page)).toContainText('Player 2 (bot) fired at A1: hit.');
     await expectArt(cell(fleet(page), 'A1, hit').locator('img'), 'tomato-hit.png');
     await expectArt(cell(fleet(page), 'A2, ship').locator('img'), 'tomato.png');
@@ -133,7 +134,7 @@ test('a deterministic bot fires only at fresh squares; sinking the final ship lo
     for (const coordinate of botShips.flat()) {
         await square(target, `${coordinate}, fire`).click();
         if (coordinate === 'A5') await expect(status(page)).toContainText('A5: ship sunk!');
-        await page.clock.runFor(350);
+        await page.clock.runFor(botDelay);
     }
     await expect(status(page)).toContainText('Player 1 (you) wins!');
     await expect(status(page)).toContainText('B5: last ship sunk!');
@@ -163,14 +164,14 @@ test('names apply immediately, side and characters latch, and resetting cancels 
     await expect(status(page)).toContainText('is choosing a target.');
     await button(page, 'Restart').click();
     await randomize(page);
-    await page.clock.runFor(350);
+    await page.clock.runFor(botDelay);
     await expect(status(page)).toHaveText('Player 2 (you): choose a target.');
     await expect(fleet(page).locator('[data-character="tomato"]')).toHaveCount(17);
     await expect(fleet(page).locator('.marker')).toHaveCount(0);
 
     await square(waters(page), 'A1, fire').click();
     await page.getByLabel('Play against bot').uncheck();
-    await page.clock.runFor(350);
+    await page.clock.runFor(botDelay);
     await expect(status(page)).toContainText('Player 2: place a ship of length 5');
     await expect(fleet(page).locator('img, .marker')).toHaveCount(0);
     await expect(waters(page)).toHaveCount(0);
@@ -182,7 +183,7 @@ test('names apply immediately, side and characters latch, and resetting cancels 
     await button(page, 'Close settings').click();
     await randomize(page);
     await expect(status(page)).toContainText('Seedling (bot) is choosing a target.');
-    await page.clock.runFor(350);
+    await page.clock.runFor(botDelay);
     await expect(status(page)).toContainText('Seedling (bot) fired at A1: hit.');
     await expect(status(page)).toContainText('Player 2 (you): choose a target.');
 });

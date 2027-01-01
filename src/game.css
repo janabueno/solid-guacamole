@@ -1,0 +1,119 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: clamp(0.75rem, 3vw, 1.5rem);
+    background: #f2f4e6;
+    color: #24341e;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.player-settings,
+main {
+    width: min(100%, 32rem);
+    margin-inline: auto;
+}
+
+body.game-wide .player-settings,
+body.game-wide main {
+    width: min(100%, 48rem);
+}
+
+@media (max-width: 36rem) {
+    body.game-wide {
+        padding-inline: 0.5rem;
+    }
+}
+
+main {
+    padding: clamp(0.75rem, 3vw, 1.5rem);
+    border: 1px solid #d9dec9;
+    border-radius: 1.25rem;
+    background: #fffdf6;
+    box-shadow: 0 0.5rem 1.5rem rgb(36 52 30 / 8%);
+    text-align: center;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 6vw, 2.25rem);
+    line-height: 1.15;
+}
+
+.game-rules {
+    margin: 0.5rem auto 1rem;
+    max-width: 42rem;
+}
+
+.bot-toggle,
+.players li,
+.actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.bot-toggle {
+    cursor: pointer;
+}
+
+.bot-toggle input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: #38572b;
+    cursor: pointer;
+}
+
+#mode-help,
+#pending-settings {
+    margin: 0.25rem 0;
+    font-size: 0.875rem;
+}
+
+.game-status {
+    margin: 0.75rem 0;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #e5ce93;
+    border-radius: 0.75rem;
+    background: #fcf1cf;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    flex-wrap: wrap;
+    margin-top: 1rem;
+}
+
+.actions button,
+.actions a {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #38572b;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.actions button:hover,
+.actions a:hover {
+    background: #294220;
+}
+
+main button,
+main select,
+main input {
+    font: inherit;
+}
+
+main :focus-visible {
+    outline: 3px solid #38572b;
+    outline-offset: 2px;
+}

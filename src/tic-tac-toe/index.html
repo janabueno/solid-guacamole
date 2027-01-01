@@ -6,126 +6,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tic Tac Toe</title>
     <link rel="stylesheet" href="../settings.css">
-    <style>
-        body {
-            margin: 0;
-            padding: clamp(1rem, 5vw, 3rem) 1rem;
-            background: #f2f4e6;
-            color: #24341e;
-            font: 1rem/1.5 system-ui, sans-serif;
-        }
-
-        .game {
-            max-width: 20rem;
-            margin: 0 auto;
-            padding: clamp(1rem, 4vw, 1.5rem);
-            border: 1px solid #d9dec9;
-            border-radius: 1.25rem;
-            background: #fffdf6;
-            box-shadow: 0 0.5rem 1.5rem rgb(36 52 30 / 8%);
-            text-align: center;
-        }
-
-        h1 {
-            margin: 0;
-            font-size: clamp(1.75rem, 6vw, 2.25rem);
-            line-height: 1.15;
-        }
-
-        #game-status {
-            margin: 1rem 0;
-            padding: 0.65rem 0.75rem;
-            border: 1px solid #e5ce93;
-            border-radius: 0.75rem;
-            background: #fcf1cf;
-            font-weight: 650;
-            overflow-wrap: anywhere;
-        }
-
-        #game-status[data-result="win"] {
-            border-color: #a6c38b;
-            background: #e0eece;
-        }
-
-        #game-status[data-result="draw"] {
-            border-color: #c7cbd1;
-            background: #edf0f3;
-        }
-
-        #board {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 0.5rem;
-        }
-
-        #board button {
-            aspect-ratio: 1;
-            padding: 0;
-            overflow: hidden;
-            border: 1px solid #7e8c70;
-            border-radius: 0.75rem;
-            background: #f4f6e9;
-        }
-
-        #board img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        #restart {
-            margin-top: 1rem;
-            padding: 0.65rem 1.5rem;
-            border: 1px solid transparent;
-            border-radius: 999px;
-            background: #38572b;
-            color: #fff;
-            font: inherit;
-            font-weight: 650;
-            cursor: pointer;
-        }
-
-        #restart:hover {
-            background: #294220;
-        }
-
-        .bot-toggle {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            margin-top: 1rem;
-            cursor: pointer;
-        }
-
-        .bot-toggle input {
-            width: 1.1rem;
-            height: 1.1rem;
-            margin: 0;
-            accent-color: #38572b;
-            cursor: pointer;
-        }
-
-        button:focus-visible,
-        input:focus-visible {
-            outline: 3px solid #38572b;
-            outline-offset: 3px;
-        }
-    </style>
+    <link rel="stylesheet" href="../game.css">
+    <link rel="stylesheet" href="game.css">
 </head>
 
 <body>
     <div class="player-settings" data-settings="tic-tac-toe">
         <small>Names update right away. Bot piece and first-turn changes apply to the next round if a move has been made.</small>
     </div>
-    <main class="game">
+    <main>
         <h1>Tic Tac Toe</h1>
+        <p class="game-rules">Take turns choosing empty squares. Complete a row, column, or diagonal of three to win.</p>
         <label class="bot-toggle">
             <input type="checkbox" id="game-bot">
             Play against bot
         </label>
-        <p id="game-status" role="status">Fork and Knife's turn</p>
+        <p id="game-status" class="game-status" role="status">Fork and Knife's turn</p>
         <div id="board">
             <button type="button" data-square="1" aria-label="Square 1, empty"></button>
             <button type="button" data-square="2" aria-label="Square 2, empty"></button>
@@ -137,126 +33,16 @@
             <button type="button" data-square="8" aria-label="Square 8, empty"></button>
             <button type="button" data-square="9" aria-label="Square 9, empty"></button>
         </div>
-        <button type="button" id="restart">Restart</button>
-        <a href="../index.html">All games</a>
+        <div class="actions">
+            <button type="button" id="restart">Restart</button>
+            <a href="../index.html">All games</a>
+        </div>
     </main>
     <script src="../characters.js"></script>
     <script src="../settings.js"></script>
-    <script>
-        const players = {
-            X: { name: 'Fork and Knife', image: 'fork-and-knife.png' },
-            O: { name: 'Avocado', image: 'avocado.png' },
-        };
-        const winningLines = [
-            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
-            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
-            [0, 4, 8], [2, 4, 6],            // Diagonals
-        ];
-        function playerName(mark) {
-            const { forkName, avocadoName } = playerSettings.current;
-            return (mark === 'X' ? forkName : avocadoName) || players[mark].name;
-        }
-        function showTurn() {
-            gameStatus.textContent = `${playerName(currentPlayer)}'s turn`;
-        }
-        function applyRoundSettings() {
-            const { piece, firstPiece } = playerSettings.current;
-            humanMark = piece === 'avocado' ? 'O' : 'X';
-            currentPlayer = isBotEnabled() && firstPiece === 'avocado' ? 'O' : 'X';
-            showTurn();
-            playBotTurn();
-        }
-        function setSquare(square, mark) {
-            square.dataset.mark = mark;
-            square.replaceChildren();
-            const player = players[mark];
-            if (player) {
-                const image = document.createElement('img');
-                image.src = player.image;
-                image.alt = ''; // The button's label already names the piece.
-                square.append(image);
-            }
-            square.setAttribute('aria-label', `Square ${square.dataset.square}, ${player ? player.name : 'empty'}`);
-        }
-        function checkWinner() {
-            for (const line of winningLines) {
-                const [a, b, c] = line;
-                const mark = squares[a].dataset.mark;
-                if (mark && mark === squares[b].dataset.mark && mark === squares[c].dataset.mark) {
-                    return mark;
-                }
-            }
-            return null;
-        }
-        function isBotEnabled() {
-            return document.getElementById('game-bot').checked;
-        }
-        function finishTurn() {
-            const winner = checkWinner();
-            if (winner) {
-                gameStatus.textContent = `${playerName(winner)} wins!`;
-                gameStatus.dataset.result = 'win';
-                gameOver = true;
-            } else if ([...squares].every(square => square.dataset.mark)) {
-                gameStatus.textContent = "It's a draw!";
-                gameStatus.dataset.result = 'draw';
-                gameOver = true;
-            } else {
-                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
-                showTurn();
-            }
-        }
-        function botMove() {
-            const emptySquares = [...squares].filter(square => !square.dataset.mark);
-            if (emptySquares.length === 0) return;
-            const randomSquare = emptySquares[Math.floor(Math.random() * emptySquares.length)];
-            setSquare(randomSquare, currentPlayer);
-            finishTurn();
-        }
-        function playBotTurn() {
-            if (!gameOver && isBotEnabled() && currentPlayer !== humanMark) botMove();
-        }
-        function isBoardEmpty() {
-            return [...squares].every(square => !square.dataset.mark);
-        }
-
-        let currentPlayer;
-        let gameOver = false;
-        let humanMark;
-        const squares = document.querySelectorAll('#board button');
-        const gameStatus = document.getElementById('game-status');
-        applyRoundSettings();
-        for (const square of squares) {
-            square.addEventListener('click', () => {
-                if (gameOver || square.dataset.mark) return;
-                setSquare(square, currentPlayer);
-                finishTurn();
-                playBotTurn();
-            });
-        }
-        document.getElementById('game-bot').addEventListener('change', () => {
-            if (isBoardEmpty()) {
-                applyRoundSettings();
-            } else {
-                playBotTurn();
-            }
-        });
-        document.addEventListener('playersettingschange', () => {
-            if (isBoardEmpty()) {
-                applyRoundSettings();
-            } else if (!gameOver) {
-                showTurn();
-            }
-        });
-        document.getElementById('restart').addEventListener('click', () => {
-            for (const square of squares) {
-                setSquare(square, '');
-            }
-            delete gameStatus.dataset.result;
-            gameOver = false;
-            applyRoundSettings();
-        });
-    </script>
+    <script src="rules.js"></script>
+    <script src="bot.js"></script>
+    <script src="game.js"></script>
 </body>
 
 </html>

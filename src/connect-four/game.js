@@ -1,4 +1,5 @@
 (() => {
+    const botDelay = 400;
     const board = document.querySelector('.board');
     const bot = document.querySelector('#game-bot');
     const status = document.querySelector('#game-status');
@@ -9,6 +10,7 @@
     const cells = [];
     let game;
     let preferences;
+    let botTimer = null;
 
     for (let column = 0; column < connectFour.columns; column++) {
         const header = document.createElement('th');
@@ -46,8 +48,10 @@
 
     function render() {
         const legal = connectFour.legalColumns(game);
+        const locked = isBotTurn();
         controls.forEach((button, column) => {
-            button.setAttribute('aria-disabled', String(!legal.includes(column)));
+            const disabled = locked || !legal.includes(column);
+            button.setAttribute('aria-disabled', String(disabled));
         });
         cells.forEach((row, r) => {
             row.forEach((space, c) => {
@@ -67,6 +71,8 @@
             status.textContent = `${playerLabel(game.winner)} wins!`;
         } else if (connectFour.isOver(game)) {
             status.textContent = 'Draw! The board is full.';
+        } else if (isBotTurn()) {
+            status.textContent = `${playerLabel(game.turn)} is choosing a move.`;
         } else {
             status.textContent = `${playerLabel(game.turn)}'s turn`;
         }
@@ -80,23 +86,34 @@
         return bot.checked && game.turn !== preferences.humanSlot;
     }
 
-    function playBot() {
-        if (!connectFour.isOver(game) && isBotTurn()) {
+    function cancelBot() {
+        clearTimeout(botTimer);
+        botTimer = null;
+    }
+
+    function scheduleBot() {
+        cancelBot();
+        if (connectFour.isOver(game) || !isBotTurn()) return;
+        botTimer = setTimeout(() => {
+            botTimer = null;
+            if (connectFour.isOver(game) || !isBotTurn()) return;
             connectFour.dropPiece(game, chooseConnectFourBotColumn(game));
-        }
+            render();
+        }, botDelay);
     }
 
     function play(column) {
         if (isBotTurn() || !connectFour.dropPiece(game, column)) return;
-        playBot();
         render();
+        scheduleBot();
     }
 
     function restart() {
+        cancelBot();
         preferences = playerSettings.current;
         game = connectFour.newGame(preferences.startingSlot);
-        playBot();
         render();
+        scheduleBot();
     }
 
     bot.addEventListener('change', restart);

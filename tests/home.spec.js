@@ -2,6 +2,8 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { expect, test } = require('@playwright/test');
 
+const root = pathToFileURL(path.join(__dirname, '..', 'dist')).href;
+
 test('home page links to tic-tac-toe', async ({ page }) => {
     await page.goto(pathToFileURL(path.join(__dirname, '..', 'dist', 'index.html')).href);
     await page.getByRole('link', { name: 'Tic Tac Toe' }).click();
@@ -31,4 +33,14 @@ test('players can open Dots and Boxes on a small screen and return to the game l
     expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
     await page.getByRole('link', { name: 'All games' }).click();
     await expect(page.getByRole('heading', { name: 'Solid Guacamole Games' })).toBeVisible();
+});
+
+test('every game presents a concise rules summary directly below its title', async ({ page }) => {
+    for (const game of ['tic-tac-toe', 'connect-four', 'dots-and-boxes', 'minesweeper', 'battleship']) {
+        await page.goto(`${root}/${game}/index.html`);
+        const heading = page.getByRole('heading', { level: 1 });
+        const rules = page.locator('.game-rules');
+        await expect(rules).toBeVisible();
+        expect(await heading.evaluate((element, selector) => element.nextElementSibling?.matches(selector), '.game-rules')).toBe(true);
+    }
 });
