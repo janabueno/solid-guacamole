@@ -5,7 +5,23 @@ const gameCharacters = (() => {
     const characters = {
         tomato: { label: 'Tomato', image: 'characters/tomato.png', explosionImage: 'characters/tomato-hit.png' },
         avocado: { label: 'Avocado', image: 'characters/avocado.png', explosionImage: 'characters/avocado-hit.png' },
-        'fork-and-knife': { label: 'Fork and Knife', image: 'characters/fork-and-knife.png' },
+        parsley: { label: 'Parsley', image: 'characters/parsley.png', explosionImage: 'characters/parsley-hit.png' },
+        'chili-pepper': {
+            label: 'Chili Pepper',
+            image: 'characters/chili-pepper.png',
+            explosionImage: 'characters/chili-pepper-hit.png',
+        },
+        lime: { label: 'Lime', image: 'characters/lime.png', explosionImage: 'characters/lime-hit.png' },
+        'red-onion': {
+            label: 'Red Onion',
+            image: 'characters/red-onion.png',
+            explosionImage: 'characters/red-onion-hit.png',
+        },
+        'fork-and-knife': {
+            label: 'Fork and Knife',
+            image: 'characters/fork-and-knife.png',
+            explosionImage: 'characters/fork-and-knife-hit.png',
+        },
     };
     for (const character of Object.values(characters)) {
         character.image = new URL(character.image, base).href;

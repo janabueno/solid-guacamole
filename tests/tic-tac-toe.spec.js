@@ -29,26 +29,26 @@ test.beforeEach(async ({ page }) => {
 
 test('players alternate and cannot overwrite a move', async ({ page }) => {
     const status = page.getByRole('status');
-    await expect(status).toHaveText("Fork and Knife's turn");
+    await expect(status).toHaveText("Player 1's turn");
     await play(page, 1, 1);
-    await expectPiece(page, 1, 'Fork and Knife', 'fork-and-knife.png');
-    await expect(status).toHaveText("Avocado's turn");
+    await expectPiece(page, 1, 'Tomato', 'tomato.png');
+    await expect(status).toHaveText("Player 2's turn");
     await play(page, 5);
     await expectPiece(page, 5, 'Avocado', 'avocado.png');
-    await expect(status).toHaveText("Fork and Knife's turn");
+    await expect(status).toHaveText("Player 1's turn");
 });
 
 test('a win ends the game', async ({ page }) => {
     await play(page, 1, 2, 3, 5, 4, 8);
-    await expect(page.getByRole('status')).toHaveText('Avocado wins!');
+    await expect(page.getByRole('status')).toHaveText('Player 2 wins!');
     await play(page, 7);
     await expect(square(page, 7)).toBeEmpty();
-    await expect(page.getByRole('status')).toHaveText('Avocado wins!');
+    await expect(page.getByRole('status')).toHaveText('Player 2 wins!');
 });
 
 test('a winning move on a full board is not a draw', async ({ page }) => {
     await play(page, 1, 2, 3, 4, 8, 6, 7, 9, 5);
-    await expect(page.getByRole('status')).toHaveText('Fork and Knife wins!');
+    await expect(page.getByRole('status')).toHaveText('Player 1 wins!');
 });
 
 test('a full board with no winner is a draw', async ({ page }) => {
@@ -56,17 +56,17 @@ test('a full board with no winner is a draw', async ({ page }) => {
     await expect(page.getByRole('status')).toHaveText("It's a draw!");
 });
 
-test('restart clears a finished board and lets Fork and Knife play again', async ({ page }) => {
+test('restart clears a finished board and lets Player 1 play again', async ({ page }) => {
     await play(page, 1, 4, 2, 5, 9, 6);
-    await expect(page.getByRole('status')).toHaveText('Avocado wins!');
+    await expect(page.getByRole('status')).toHaveText('Player 2 wins!');
     await page.getByRole('button', { name: 'Restart' }).click();
     for (let number = 1; number <= 9; number++) {
         const emptySquare = page.getByRole('button', { name: `Square ${number}, empty` });
         await expect(emptySquare).toBeEmpty();
     }
-    await expect(page.getByRole('status')).toHaveText("Fork and Knife's turn");
+    await expect(page.getByRole('status')).toHaveText("Player 1's turn");
     await play(page, 5);
-    await expectPiece(page, 5, 'Fork and Knife', 'fork-and-knife.png');
+    await expectPiece(page, 5, 'Tomato', 'tomato.png');
 });
 
 test.describe('against the bot', () => {
@@ -84,7 +84,7 @@ test.describe('against the bot', () => {
         await page.goto(gameUrl);
         await page.getByLabel('Play against bot').check();
         await square(page, 5).click();
-        await expect(page.getByRole('status')).toHaveText('Avocado is choosing a move.');
+        await expect(page.getByRole('status')).toHaveText('Player 2 is choosing a move.');
         await expect(square(page, 1)).toHaveAttribute('aria-disabled', 'true');
         await expect(square(page, 1)).toBeEmpty();
         await page.clock.runFor(399);
@@ -93,37 +93,37 @@ test.describe('against the bot', () => {
         await expectPiece(page, 1, 'Avocado', /\/characters\/avocado\.png$/);
     });
 
-    test('the bot answers each move as Avocado', async ({ page }) => {
+    test('the bot answers each move as Player 2', async ({ page }) => {
         await play(page, 5);
-        await expectPiece(page, 5, 'Fork and Knife', 'fork-and-knife.png');
+        await expectPiece(page, 5, 'Tomato', 'tomato.png');
         await expectPiece(page, 1, 'Avocado', 'avocado.png');
-        await expect(page.getByRole('status')).toHaveText("Fork and Knife's turn");
+        await expect(page.getByRole('status')).toHaveText("Player 1's turn");
     });
 
     test('the bot stops once the player wins', async ({ page }) => {
         await play(page, 4, 5, 6);
-        await expect(page.getByRole('status')).toHaveText('Fork and Knife wins!');
+        await expect(page.getByRole('status')).toHaveText('Player 1 wins!');
         await expect(page.getByRole('button', { name: /, Avocado$/ })).toHaveCount(2);
     });
 });
 
-test('turning the bot on during Avocado\'s turn makes it move right away', async ({ page }) => {
+test('turning the bot on during Player 2\'s turn makes it move right away', async ({ page }) => {
     await page.addInitScript(() => { Math.random = () => 0; });
     await page.goto(gameUrl);
     await play(page, 5);
-    await expect(page.getByRole('status')).toHaveText("Avocado's turn");
+    await expect(page.getByRole('status')).toHaveText("Player 2's turn");
     await page.getByLabel('Play against bot').check();
     await expectPiece(page, 1, 'Avocado', 'avocado.png');
-    await expect(page.getByRole('status')).toHaveText("Fork and Knife's turn");
+    await expect(page.getByRole('status')).toHaveText("Player 1's turn");
 });
 
 test('both player names appear in turn messages without restarting the round', async ({ page }) => {
     await play(page, 5, 1);
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await page.getByLabel('Fork and Knife player name').fill('Fork Fan');
-    await page.getByLabel('Avocado player name').fill('Guac Fan');
+    await page.getByLabel('Player 1 name').fill('Fork Fan');
+    await page.getByLabel('Player 2 name').fill('Guac Fan');
     await page.getByRole('button', { name: 'Apply settings' }).click();
-    await expectPiece(page, 5, 'Fork and Knife', 'fork-and-knife.png');
+    await expectPiece(page, 5, 'Tomato', 'tomato.png');
     await expect(page.getByRole('status')).toHaveText("Fork Fan's turn");
     await play(page, 3);
     await expect(page.getByRole('status')).toHaveText("Guac Fan's turn");
@@ -133,21 +133,21 @@ test('the chosen opener can be the human or the bot, and changes wait for the ne
     await page.addInitScript(() => { Math.random = () => 0; });
     await page.goto(gameUrl);
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await page.getByLabel('Your piece against the bot').selectOption('avocado');
-    await page.getByLabel('First turn against the bot').selectOption('avocado');
+    await page.getByLabel('Your player against the bot').selectOption('1');
+    await page.getByLabel('Who moves first').selectOption('1');
     await page.getByRole('button', { name: 'Apply settings' }).click();
     await page.getByLabel('Play against bot').check();
-    await expect(page.getByRole('status')).toHaveText("Avocado's turn");
+    await expect(page.getByRole('status')).toHaveText("Player 2's turn");
     await play(page, 5);
     await expectPiece(page, 5, 'Avocado', 'avocado.png');
-    await expectPiece(page, 1, 'Fork and Knife', 'fork-and-knife.png');
+    await expectPiece(page, 1, 'Tomato', 'tomato.png');
 
-    await page.getByLabel('Your piece against the bot').selectOption('fork-and-knife');
+    await page.getByLabel('Your player against the bot').selectOption('0');
     await page.getByRole('button', { name: 'Apply settings' }).click();
     await play(page, 9);
     await expectPiece(page, 9, 'Avocado', 'avocado.png');
-    await expectPiece(page, 2, 'Fork and Knife', 'fork-and-knife.png');
+    await expectPiece(page, 2, 'Tomato', 'tomato.png');
     await page.getByRole('button', { name: 'Restart' }).click();
     await expectPiece(page, 1, 'Avocado', 'avocado.png');
-    await expect(page.getByRole('status')).toHaveText("Fork and Knife's turn");
+    await expect(page.getByRole('status')).toHaveText("Player 1's turn");
 });

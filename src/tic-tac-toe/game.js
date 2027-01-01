@@ -1,19 +1,20 @@
 (() => {
     const botDelay = 400;
-    const players = {
-        X: { name: 'Fork and Knife', character: 'fork-and-knife' },
-        O: { name: 'Avocado', character: 'avocado' },
-    };
+    const slotForMark = { X: 0, O: 1 };
     const bot = document.querySelector('#game-bot');
     const status = document.querySelector('#game-status');
     const squares = [...document.querySelectorAll('#board button')];
     let game;
+    let preferences;
     let humanMark;
     let botTimer = null;
 
     function playerName(mark) {
-        const { forkName, avocadoName } = playerSettings.current;
-        return (mark === 'X' ? forkName : avocadoName) || players[mark].name;
+        return playerSettings.playerName(slotForMark[mark]);
+    }
+
+    function character(mark) {
+        return preferences.players[slotForMark[mark]].character;
     }
 
     function isBotTurn() {
@@ -26,8 +27,8 @@
             const mark = game.board[index];
             square.dataset.mark = mark || '';
             square.replaceChildren();
-            if (mark) square.append(renderCharacter(players[mark].character));
-            square.setAttribute('aria-label', `Square ${index + 1}, ${mark ? players[mark].name : 'empty'}`);
+            if (mark) square.append(renderCharacter(character(mark)));
+            square.setAttribute('aria-label', `Square ${index + 1}, ${mark ? gameCharacters[character(mark)].label : 'empty'}`);
             square.setAttribute('aria-disabled', String(locked));
         });
         delete status.dataset.result;
@@ -68,9 +69,9 @@
 
     function restart() {
         cancelBot();
-        const { piece, firstPiece } = playerSettings.current;
-        humanMark = piece === 'avocado' ? 'O' : 'X';
-        const firstMark = bot.checked && firstPiece === 'avocado' ? 'O' : 'X';
+        preferences = playerSettings.current;
+        humanMark = preferences.humanSlot === 0 ? 'X' : 'O';
+        const firstMark = preferences.startingSlot === 0 ? 'X' : 'O';
         game = ticTacToe.newGame(firstMark);
         render();
         scheduleBot();

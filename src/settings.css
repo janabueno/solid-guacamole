@@ -1,24 +1,39 @@
 .player-settings {
     display: flex;
     justify-content: flex-end;
-    margin-bottom: 0.5rem;
+    margin-bottom: 1rem;
 }
 
 .settings-toggle {
     display: grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 3rem;
+    height: 3rem;
     padding: 0;
-    border: 1px solid #d9dec9;
+    border: 3px solid var(--brown, #593822);
     border-radius: 999px;
-    background: #fffdf6;
-    color: #38572b;
+    background: var(--cream, #fff8dc);
+    box-shadow:
+        inset 0 2px 0 rgb(255 255 255 / 90%),
+        0 0 0 3px var(--avocado, #72a843),
+        0 0 0 5px var(--brown, #593822),
+        0 4px 0 5px var(--avocado-dark, #477a2b);
+    color: var(--brown, #593822);
     cursor: pointer;
+    transition: transform 140ms ease, box-shadow 140ms ease;
 }
 
 .settings-toggle:hover {
-    background: #e0eece;
+    transform: rotate(12deg) translateY(-1px);
+}
+
+.settings-toggle:active {
+    box-shadow:
+        inset 0 2px 0 rgb(255 255 255 / 90%),
+        0 0 0 3px var(--avocado, #72a843),
+        0 0 0 5px var(--brown, #593822),
+        0 1px 0 5px var(--avocado-dark, #477a2b);
+    transform: translateY(3px);
 }
 
 .settings-toggle svg {
@@ -35,11 +50,14 @@
     margin: 0;
     padding: 0;
     overflow: auto;
-    border: 1px solid #d9dec9;
-    border-radius: 1.25rem;
-    background: #fffdf6;
-    color: #24341e;
-    box-shadow: 0 0.5rem 1.5rem rgb(36 52 30 / 20%);
+    border: 3px solid var(--brown, #593822);
+    border-radius: 1.5rem;
+    background: var(--paper, #fffcf0);
+    color: var(--brown, #593822);
+    box-shadow:
+        0 0 0 5px var(--avocado, #72a843),
+        0 0 0 8px var(--brown, #593822),
+        0 0.75rem 2rem rgb(89 56 34 / 30%);
     text-align: left;
 }
 
@@ -56,14 +74,17 @@
 
 .settings-header h2 {
     margin: 0;
-    font-size: 1.25rem;
+    color: var(--coral, #ef7158);
+    font-size: 1.5rem;
+    font-weight: 700;
+    -webkit-text-stroke: 0.75px var(--brown, #593822);
 }
 
 .settings-close {
     width: 2.25rem;
     height: 2.25rem;
     padding: 0;
-    border: 1px solid transparent;
+    border: 2px solid transparent;
     border-radius: 999px;
     background: transparent;
     color: inherit;
@@ -73,7 +94,8 @@
 }
 
 .settings-close:hover {
-    background: #e0eece;
+    border-color: var(--brown, #593822);
+    background: var(--cream, #fff8dc);
 }
 
 .settings-dialog form,
@@ -88,9 +110,10 @@
 
 .settings-dialog fieldset {
     margin: 0;
-    padding: 0.75rem;
-    border: 1px solid #d9dec9;
-    border-radius: 0.75rem;
+    padding: 0.85rem;
+    border: 2px solid var(--brown, #593822);
+    border-radius: 1rem;
+    background: var(--cream, #fff8dc);
 }
 
 .settings-dialog legend {
@@ -107,26 +130,50 @@
 .settings-dialog input[type="text"],
 .settings-dialog select {
     min-width: 0;
-    padding: 0.35rem;
+    min-height: 2.6rem;
+    padding: 0.45rem 0.6rem;
+    border: 2px solid var(--brown, #593822);
+    border-radius: 0.7rem;
+    background: #fff;
+    color: inherit;
 }
 
 .settings-dialog button[type="submit"] {
     justify-self: start;
-    padding: 0.4rem 0.85rem;
-    border: 1px solid transparent;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 3px solid var(--brown, #593822);
     border-radius: 999px;
-    background: #38572b;
-    color: #fff;
+    background: var(--cream, #fff8dc);
+    box-shadow:
+        0 0 0 3px var(--coral, #ef7158),
+        0 0 0 5px var(--brown, #593822),
+        0 4px 0 5px var(--coral-dark, #bd4434);
+    color: var(--brown, #593822);
     cursor: pointer;
+    font-weight: 700;
 }
 
 .settings-toggle:focus-visible,
 .settings-dialog :focus-visible {
-    outline: 3px solid #38572b;
-    outline-offset: 3px;
+    outline: 4px solid var(--focus, #157f8c);
+    outline-offset: 4px;
 }
 
 .settings-dialog .settings-message {
     margin: 0;
     font-size: 0.875rem;
+}
+
+@media (max-width: 30rem) {
+    .settings-dialog {
+        width: calc(100vw - 1.5rem);
+        inset: 0.75rem 0.75rem auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .settings-toggle {
+        transition-duration: 0.01ms;
+    }
 }

@@ -32,7 +32,16 @@ test.beforeAll(async () => {
         'characters/tomato-hit.png': 'image/png',
         'characters/avocado.png': 'image/png',
         'characters/avocado-hit.png': 'image/png',
+        'characters/parsley.png': 'image/png',
+        'characters/parsley-hit.png': 'image/png',
+        'characters/chili-pepper.png': 'image/png',
+        'characters/chili-pepper-hit.png': 'image/png',
+        'characters/lime.png': 'image/png',
+        'characters/lime-hit.png': 'image/png',
+        'characters/red-onion.png': 'image/png',
+        'characters/red-onion-hit.png': 'image/png',
         'characters/fork-and-knife.png': 'image/png',
+        'characters/fork-and-knife-hit.png': 'image/png',
         'tic-tac-toe/avocado.png': 'image/png',
         'tic-tac-toe/fork-and-knife.png': 'image/png',
     };
@@ -62,10 +71,11 @@ test.afterAll(async () => {
 test('opted-in settings travel across the site and can be forgotten from the game', async ({ page, context }) => {
     await page.goto(homeUrl);
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await page.getByLabel('Fork and Knife player name').fill('Fork Fan');
-    await page.getByLabel('Avocado player name').fill('Guac Fan');
-    await page.getByLabel('Your piece against the bot').selectOption('avocado');
-    await page.getByLabel('First turn against the bot').selectOption('avocado');
+    await page.getByLabel('Player 1 name').fill('Fork Fan');
+    await page.getByLabel('Player 1 character').selectOption('fork-and-knife');
+    await page.getByLabel('Player 2 name').fill('Guac Fan');
+    await page.getByLabel('Your player against the bot').selectOption('1');
+    await page.getByLabel('Who moves first').selectOption('1');
     await page.getByLabel('Remember my settings').check();
     await page.getByRole('button', { name: 'Apply settings' }).click();
     await expect(page.getByText('Settings saved for this browser.')).toBeVisible();
@@ -73,10 +83,11 @@ test('opted-in settings travel across the site and can be forgotten from the gam
     await page.getByRole('link', { name: 'Tic Tac Toe' }).click();
     await page.reload();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await expect(page.getByLabel('Fork and Knife player name')).toHaveValue('Fork Fan');
-    await expect(page.getByLabel('Avocado player name')).toHaveValue('Guac Fan');
-    await expect(page.getByLabel('Your piece against the bot')).toHaveValue('avocado');
-    await expect(page.getByLabel('First turn against the bot')).toHaveValue('avocado');
+    await expect(page.getByLabel('Player 1 name')).toHaveValue('Fork Fan');
+    await expect(page.getByLabel('Player 1 character')).toHaveValue('fork-and-knife');
+    await expect(page.getByLabel('Player 2 name')).toHaveValue('Guac Fan');
+    await expect(page.getByLabel('Your player against the bot')).toHaveValue('1');
+    await expect(page.getByLabel('Who moves first')).toHaveValue('1');
     await expect(page.getByLabel('Remember my settings')).toBeChecked();
     await page.getByLabel('Remember my settings').uncheck();
     await page.getByRole('button', { name: 'Apply settings' }).click();
@@ -84,7 +95,7 @@ test('opted-in settings travel across the site and can be forgotten from the gam
 
     await page.getByRole('link', { name: 'All games' }).click();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await expect(page.getByLabel('Avocado player name')).toHaveValue('');
+    await expect(page.getByLabel('Player 2 name')).toHaveValue('');
     await expect(page.getByLabel('Remember my settings')).not.toBeChecked();
 });
 
@@ -93,11 +104,11 @@ test('without consent, the chosen name and side work in the game but are not sav
     await page.goto(homeUrl);
     await page.getByRole('link', { name: 'Tic Tac Toe' }).click();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await page.getByLabel('Avocado player name').fill('Guac Fan');
-    await page.getByLabel('Your piece against the bot').selectOption('avocado');
+    await page.getByLabel('Player 2 name').fill('Guac Fan');
+    await page.getByLabel('Your player against the bot').selectOption('1');
     await page.getByRole('button', { name: 'Apply settings' }).click();
     await page.getByLabel('Play against bot').check();
-    await expect(page.getByRole('button', { name: 'Square 1, Fork and Knife', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Square 1, Tomato', exact: true })).toBeVisible();
     await expect(page.getByRole('status')).toHaveText("Guac Fan's turn");
     await page.getByRole('button', { name: 'Square 5, empty', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Square 5, Avocado', exact: true })).toBeVisible();
@@ -105,7 +116,7 @@ test('without consent, the chosen name and side work in the game but are not sav
 
     await page.reload();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await expect(page.getByLabel('Avocado player name')).toHaveValue('');
+    await expect(page.getByLabel('Player 2 name')).toHaveValue('');
 });
 
 test('dismissing settings discards unapplied changes to cookie consent', async ({ page, context }) => {
@@ -141,8 +152,10 @@ test('a previously saved nickname stays with its original piece', async ({ page,
     await context.addCookies([{ name: 'solid-guacamole-settings', value, url: homeUrl }]);
     await page.goto(homeUrl);
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await expect(page.getByLabel('Avocado player name')).toHaveValue('Guac Fan');
-    await expect(page.getByLabel('Your piece against the bot')).toHaveValue('avocado');
+    await expect(page.getByLabel('Player 2 name')).toHaveValue('Guac Fan');
+    await expect(page.getByLabel('Player 1 character')).toHaveValue('fork-and-knife');
+    await expect(page.getByLabel('Player 2 character')).toHaveValue('avocado');
+    await expect(page.getByLabel('Your player against the bot')).toHaveValue('1');
     await expect(page.getByLabel('Remember my settings')).toBeChecked();
 });
 
@@ -165,12 +178,12 @@ test('the settings cog opens a dialog that closes with Escape and returns focus'
     await expect(cog).toBeFocused();
 });
 
-test('character player slots are saved separately from tic-tac-toe settings', async ({ page }) => {
+test('shared character player slots apply to tic-tac-toe and the other games', async ({ page }) => {
     await page.goto(homeUrl);
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByLabel('Player 1 name').fill('Tom');
-    await page.getByLabel('Player 1 character').selectOption('avocado');
-    await expect(page.getByLabel('Player 2 character')).toHaveValue('tomato');
+    await page.getByLabel('Player 1 character').selectOption('parsley');
+    await expect(page.getByLabel('Player 2 character')).toHaveValue('avocado');
     await page.getByLabel('Your player against the bot').selectOption('1');
     await page.getByLabel('Who moves first').selectOption('1');
     await page.getByLabel('Remember my settings').check();
@@ -179,20 +192,23 @@ test('character player slots are saved separately from tic-tac-toe settings', as
 
     await page.goto(homeUrl.replace('index.html', 'tic-tac-toe/index.html'));
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await expect(page.getByLabel('Player 1 name')).toHaveCount(0);
-    await page.getByLabel('Fork and Knife player name').fill('Fork Fan');
-    await page.getByRole('button', { name: 'Apply settings' }).click();
-    await expect(page.getByText('Settings saved for this browser.')).toBeVisible();
+    await expect(page.getByLabel('Player 1 name')).toHaveValue('Tom');
+    await expect(page.getByLabel('Player 1 character')).toHaveValue('parsley');
+    await expect(page.getByLabel('Player 2 character')).toHaveValue('avocado');
+    await page.getByRole('button', { name: 'Close settings' }).click();
+    await expect(page.getByRole('status')).toHaveText("Player 2's turn");
+    await page.getByRole('button', { name: 'Square 5, empty' }).click();
+    await expect(page.getByRole('button', { name: 'Square 5, Avocado' })).toBeVisible();
 
     await page.goto(homeUrl);
     await page.getByRole('link', { name: 'Connect Four' }).click();
-    await expect(page.getByRole('status')).toHaveText("Player 2 (Tomato)'s turn");
-    await expect(page.getByText('Tom (Avocado) - Bot')).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText("Player 2 (Avocado)'s turn");
+    await expect(page.getByText('Tom (Parsley) - Bot')).toBeVisible();
     await page.getByRole('link', { name: 'All games' }).click();
     await page.getByRole('link', { name: 'Battleship' }).click();
     await expect(page.getByRole('status')).toContainText('Player 2 (you): place a ship');
     await page.getByRole('button', { name: 'Place fleet randomly' }).click();
-    await expect(page.getByRole('group', { name: 'Your fleet' }).locator('[data-character="tomato"]')).toHaveCount(17);
+    await expect(page.getByRole('group', { name: 'Your fleet' }).locator('[data-character="avocado"]')).toHaveCount(17);
     const hostedArt = await page.evaluate(() => Promise.all(Object.values(gameCharacters)
         .flatMap(({ image, explosionImage }) => [image, explosionImage].filter(Boolean))
         .map(src => new Promise(resolve => {
@@ -206,48 +222,59 @@ test('character player slots are saved separately from tic-tac-toe settings', as
         '/solid-guacamole/characters/tomato-hit.png 256',
         '/solid-guacamole/characters/avocado.png 256',
         '/solid-guacamole/characters/avocado-hit.png 256',
+        '/solid-guacamole/characters/parsley.png 256',
+        '/solid-guacamole/characters/parsley-hit.png 256',
+        '/solid-guacamole/characters/chili-pepper.png 256',
+        '/solid-guacamole/characters/chili-pepper-hit.png 256',
+        '/solid-guacamole/characters/lime.png 256',
+        '/solid-guacamole/characters/lime-hit.png 256',
+        '/solid-guacamole/characters/red-onion.png 256',
+        '/solid-guacamole/characters/red-onion-hit.png 256',
         '/solid-guacamole/characters/fork-and-knife.png 256',
+        '/solid-guacamole/characters/fork-and-knife-hit.png 256',
     ]);
     await page.getByRole('link', { name: 'All games' }).click();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await expect(page.getByLabel('Fork and Knife player name')).toHaveValue('Fork Fan');
     await expect(page.getByLabel('Player 1 name')).toHaveValue('Tom');
-    await expect(page.getByLabel('Player 1 character')).toHaveValue('avocado');
-    await expect(page.getByLabel('Player 2 character')).toHaveValue('tomato');
+    await expect(page.getByLabel('Player 1 character')).toHaveValue('parsley');
+    await expect(page.getByLabel('Player 2 character')).toHaveValue('avocado');
     await expect(page.getByLabel('Your player against the bot')).toHaveValue('1');
     await expect(page.getByLabel('Who moves first')).toHaveValue('1');
 });
 
-test('Fork and Knife is available for normal artwork games but prompts for a change when exploded artwork is required', async ({ page }) => {
+test('every offered character has normal and exploded artwork in every character game', async ({ page }) => {
     await page.goto(homeUrl);
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await page.getByLabel('Player 1 character').selectOption('fork-and-knife');
-    await page.getByLabel('Remember my settings').check();
-    await page.getByRole('button', { name: 'Apply settings' }).click();
-
-    await page.goto(homeUrl.replace('index.html', 'connect-four/index.html'));
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await expect(page.getByLabel('Player 1 character')).toHaveValue('fork-and-knife');
-    await page.getByRole('button', { name: 'Close settings' }).click();
-    await expect(page.getByText('Player 1 (Fork and Knife) - You')).toBeVisible();
+    const expected = ['tomato', 'avocado', 'parsley', 'chili-pepper', 'lime', 'red-onion', 'fork-and-knife'];
+    await expect(page.getByLabel('Player 1 character').getByRole('option')).toHaveCount(expected.length);
+    expect(await page.getByLabel('Player 1 character').locator('option').evaluateAll(options =>
+        options.map(option => option.value))).toEqual(expected);
 
     await page.goto(homeUrl.replace('index.html', 'battleship/index.html'));
-    const dialog = page.getByRole('dialog', { name: 'Settings' });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByText(/Fork and Knife cannot be used.+exploded artwork/)).toBeVisible();
-    await expect(dialog.getByLabel('Player 1 character')).toHaveValue('tomato');
-    await expect(dialog.getByLabel('Player 1 character').getByRole('option', { name: 'Fork and Knife (no exploded artwork)' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    const options = page.getByLabel('Player 1 character').locator('option');
+    await expect(options).toHaveCount(expected.length);
+    expect(await options.evaluateAll(entries => entries.map(option => ({
+        value: option.value,
+        disabled: option.disabled,
+    })))).toEqual(expected.map(value => ({ value, disabled: false })));
+    expect(await page.evaluate(() => Object.keys(gameCharacters).every(id =>
+        characterSupports(id, 'normal') && characterSupports(id, 'exploded')))).toBe(true);
+    await page.getByLabel('Player 1 character').selectOption('fork-and-knife');
+    await page.getByRole('button', { name: 'Apply settings' }).click();
+    await page.getByRole('button', { name: 'Close settings' }).click();
+    await page.getByRole('button', { name: 'Place fleet randomly' }).click();
+    await expect(page.getByRole('group', { name: 'Your fleet' }).locator('[data-character="fork-and-knife"]')).toHaveCount(17);
 });
 
-test('unreadable player slots fall back to defaults without losing tic-tac-toe names', async ({ page, context }) => {
+test('unreadable player slots fall back to shared defaults', async ({ page, context }) => {
     const value = encodeURIComponent(JSON.stringify({
-        forkName: 'Fork Fan', avocadoName: '', piece: 'fork-and-knife', firstPiece: 'fork-and-knife',
         players: [{ name: 'Tom', character: 'tomato' }, { name: 'Avo', character: 'tomato' }], humanSlot: 0, startingSlot: 0,
     }));
     await context.addCookies([{ name: 'solid-guacamole-settings', value, url: homeUrl }]);
     await page.goto(homeUrl);
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await expect(page.getByLabel('Fork and Knife player name')).toHaveValue('Fork Fan');
     await expect(page.getByLabel('Player 1 name')).toHaveValue('');
+    await expect(page.getByLabel('Player 1 character')).toHaveValue('tomato');
     await expect(page.getByLabel('Player 2 character')).toHaveValue('avocado');
 });

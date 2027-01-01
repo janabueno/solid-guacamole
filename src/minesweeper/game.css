@@ -11,8 +11,8 @@ p {
 }
 
 #player img {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 2rem;
+    height: 2rem;
 }
 
 .board {
@@ -27,24 +27,31 @@ p {
     aspect-ratio: 1;
     min-width: 0;
     padding: 0;
-    border: 1px solid #6b805b;
-    border-radius: 0.25rem;
-    background: #d6e5c4;
+    border: 2px solid var(--brown);
+    border-radius: 0.4rem;
+    background: #dff0bd;
     color: inherit;
-    font: 700 1rem/1 system-ui, sans-serif;
+    font: 700 1rem/1 var(--font-playful);
     cursor: pointer;
+    box-shadow: inset 0 -3px 0 #b6d58a;
 }
 
 .board button[data-state="revealed"] {
-    background: #f8f5e8;
+    background: var(--cream);
+    box-shadow: none;
 }
 
 .board button[data-state="flagged"] {
-    background: #ffdc95;
+    background: #ffdc7b;
 }
 
 .board button[data-state="mine"] {
-    background: #f8b4a4;
+    background: #f9dfd4;
+    box-shadow: none;
+}
+
+.board button[data-state="mine"]:has(img.exploded) {
+    background: #f8b6a3;
 }
 
 .board button img {
@@ -69,11 +76,5 @@ p {
 .controls label,
 .controls button,
 .controls a {
-    padding: 0.55rem 0.75rem;
-    border: 1px solid #6b805b;
-    border-radius: 999px;
-    background: #e8efda;
-    color: inherit;
     font: inherit;
-    cursor: pointer;
 }
