@@ -1,0 +1,110 @@
+body {
+    margin: 0;
+    padding: clamp(0.5rem, 3vw, 1.5rem);
+    background: #f2f4e6;
+    color: #24341e;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.player-settings,
+main {
+    max-width: 32rem;
+    margin-inline: auto;
+}
+
+main {
+    box-sizing: border-box;
+    padding: clamp(0.5rem, 3vw, 1.5rem);
+    border: 1px solid #d9dec9;
+    border-radius: 1.25rem;
+    background: #fffdf6;
+    text-align: center;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 6vw, 2.25rem);
+}
+
+p {
+    margin: 0.5rem 0;
+}
+
+#player {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    overflow-wrap: anywhere;
+}
+
+#player img {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+#game-status {
+    font-weight: 650;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(var(--size), minmax(0, 1fr));
+    gap: 3px;
+    max-width: 25rem;
+    margin: 0.5rem auto;
+}
+
+.board button {
+    aspect-ratio: 1;
+    min-width: 0;
+    padding: 0;
+    border: 1px solid #6b805b;
+    border-radius: 0.25rem;
+    background: #d6e5c4;
+    color: inherit;
+    font: 700 1rem/1 system-ui, sans-serif;
+    cursor: pointer;
+}
+
+.board button[data-state="revealed"] {
+    background: #f8f5e8;
+}
+
+.board button[data-state="flagged"] {
+    background: #ffdc95;
+}
+
+.board button[data-state="mine"] {
+    background: #f8b4a4;
+}
+
+.board button[aria-disabled="true"] {
+    cursor: default;
+}
+
+main :focus-visible {
+    outline: 3px solid #38572b;
+    outline-offset: 1px;
+    z-index: 1;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+.controls label,
+.controls button,
+.controls a {
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #6b805b;
+    border-radius: 999px;
+    background: #e8efda;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
