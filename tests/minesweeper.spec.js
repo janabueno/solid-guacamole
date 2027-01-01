@@ -27,6 +27,19 @@ test('flags do not consume the safe first reveal, and restart grants it again af
     await cell(page, 1, 2).click();
     await expect(status(page)).toHaveText('Player 1 hit a mine. Game over.');
     await expect(board(page).getByRole('button', { name: /: mine/ })).toHaveCount(10);
+    const explosion = cell(page, 1, 2, 'mine, exploded').locator('img');
+    await expect(explosion).toHaveAttribute('src', /\/characters\/tomato-hit\.png$/);
+    await expect.poll(() => explosion.evaluate(image => image.complete && image.naturalWidth)).toBe(256);
+    await expect(board(page).locator('img')).toHaveCount(1);
+    await expect(page.locator('#player img')).toHaveAttribute('src', /\/characters\/tomato-hit\.png$/);
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.getByLabel('Your character').selectOption('avocado');
+    await page.getByRole('button', { name: 'Apply settings' }).click();
+    await page.keyboard.press('Escape');
+    for (const image of [explosion, page.locator('#player img')]) {
+        await expect(image).toHaveAttribute('src', /\/characters\/avocado-hit\.png$/);
+        await expect.poll(() => image.evaluate(element => element.complete && element.naturalWidth)).toBe(256);
+    }
     await expect(board(page).getByRole('button', { disabled: false })).toHaveCount(0);
     await flagMode(page).check();
     await cell(page, 9, 8).focus();
@@ -37,6 +50,8 @@ test('flags do not consume the safe first reveal, and restart grants it again af
     await expect(flagMode(page)).not.toBeChecked();
     await expect(board(page).getByRole('button', { name: /: hidden$/ })).toHaveCount(81);
     await expect(page.getByText('0 flags / 10 mines')).toBeVisible();
+    await expect(board(page).locator('img')).toHaveCount(0);
+    await expect(page.locator('#player img')).toHaveAttribute('src', /\/characters\/avocado\.png$/);
     await cell(page, 1, 2).click();
     await expect(cell(page, 1, 2, 'revealed, 4 neighboring mines')).toHaveText('4');
 });

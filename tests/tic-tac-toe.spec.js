@@ -19,7 +19,7 @@ async function expectPiece(page, number, name, filename) {
     const image = markedSquare.locator('img');
     await expect(image).toBeVisible();
     await expect(image).toHaveAttribute('src', filename);
-    await expect.poll(() => image.evaluate(element => element.naturalWidth)).toBeGreaterThan(0);
+    await expect.poll(() => image.evaluate(element => element.naturalWidth)).toBe(256);
 }
 
 test.beforeEach(async ({ page }) => {

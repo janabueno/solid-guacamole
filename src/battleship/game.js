@@ -24,6 +24,8 @@
     }
 
     function board(kind, fleet, character, action, verb, disabled) {
+        // Target waters only reveal ships at squares that were already hit.
+        const revealShips = kind === 'own';
         const panel = document.createElement('section');
         panel.className = 'board-panel';
         const title = document.createElement('h2');
@@ -54,7 +56,7 @@
             const targeted = fleet.shots.has(square);
             const hasShip = occupied.has(square);
             const mark = targeted ? hasShip ? 'hit' : 'miss' : '';
-            const label = `${coordinate(square)}, ${mark || (character && hasShip ? 'ship' : verb || 'water')}`;
+            const label = `${coordinate(square)}, ${mark || (revealShips && hasShip ? 'ship' : verb || 'water')}`;
             if (action) {
                 cell.type = 'button';
                 cell.id = `${kind}-${square}`;
@@ -86,13 +88,13 @@
                 description.textContent = label;
                 cell.append(description);
             }
-            if (character && hasShip) cell.append(renderCharacter(character));
-            if (mark) {
+            if (hasShip && (revealShips || targeted)) cell.append(renderCharacter(character, { exploded: targeted }));
+            if (mark) cell.classList.add(mark);
+            if (mark === 'miss') {
                 const marker = document.createElement('span');
                 marker.className = 'marker';
                 marker.setAttribute('aria-hidden', 'true');
-                marker.textContent = mark === 'hit' ? 'X' : '\u2022';
-                cell.classList.add(mark);
+                marker.textContent = '\u2022';
                 cell.append(marker);
             }
             cells.push(cell);
@@ -141,8 +143,7 @@
             status.textContent = winner !== null ? `${player(winner)} wins!` :
                 isBotTurn() ? `${player(slot)} is choosing a target.` : `${player(slot)}: choose a target.`;
             board('own', fleets[viewer], character);
-            // Target waters only use ship positions for shots already taken.
-            board('target', fleets[1 - viewer], null, fire, 'fire', winner !== null || isBotTurn());
+            board('target', fleets[1 - viewer], preferences.players[1 - viewer].character, fire, 'fire', winner !== null || isBotTurn());
         }
         if (focusedSquare) document.getElementById(focusedSquare)?.focus();
     }

@@ -8,12 +8,18 @@ const status = page => page.getByRole('status');
 const fleet = page => page.getByRole('group', { name: 'Your fleet' });
 const waters = page => page.getByRole('group', { name: 'Target waters' });
 const square = (board, label) => board.getByRole('button', { name: label, exact: true });
+const cell = (board, label) => board.locator('.square', { hasText: new RegExp(`^${label}$`) });
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 
 async function randomize(page) {
     await button(page, 'Place fleet randomly').click();
     await expect(fleet(page).locator('img')).toHaveCount(17);
     await button(page, 'Ready').click();
+}
+
+async function expectArt(image, file) {
+    await expect(image).toHaveAttribute('src', new RegExp(`/characters/${file}$`));
+    await expect.poll(() => image.evaluate(element => element.complete && element.naturalWidth)).toBe(256);
 }
 
 async function openWithClock(page) {
@@ -86,12 +92,19 @@ test('hot-seat setup and turns remove private boards, with hits and misses both 
     await expect(boards).toBeEmpty();
     await reveal.click();
     await expect(fleet(page).locator('[data-character="avocado"]')).toHaveCount(17);
+    await expectArt(cell(fleet(page), 'A1, hit').locator('img'), 'avocado-hit.png');
+    await expectArt(cell(fleet(page), 'A2, ship').locator('img'), 'avocado.png');
+    await expect(fleet(page).locator('img.exploded')).toHaveCount(1);
     await expect(boards.locator('[data-character="tomato"]')).toHaveCount(0);
     await square(waters(page), 'J10, fire').click();
     await expect(status(page)).toContainText('Player 2 fired at J10: miss.');
     await expect(boards).toBeEmpty();
     await reveal.click();
     await expect(square(waters(page), 'A1, hit')).toBeDisabled();
+    await expectArt(square(waters(page), 'A1, hit').locator('img[data-character="avocado"]'), 'avocado-hit.png');
+    await expect(waters(page).locator('img, [data-character]')).toHaveCount(1);
+    await expect(waters(page).getByRole('button', { name: /, ship$/ })).toHaveCount(0);
+    await expect(square(waters(page), 'A2, fire')).toBeVisible();
 });
 
 test('a deterministic bot fires only at fresh squares; sinking the final ship locks the game', async ({ page }) => {
@@ -104,6 +117,9 @@ test('a deterministic bot fires only at fresh squares; sinking the final ship lo
     await expect(square(target, 'A1, fire')).toBeDisabled();
     await page.clock.runFor(350);
     await expect(status(page)).toContainText('Player 2 (bot) fired at A1: hit.');
+    await expectArt(cell(fleet(page), 'A1, hit').locator('img'), 'tomato-hit.png');
+    await expectArt(cell(fleet(page), 'A2, ship').locator('img'), 'tomato.png');
+    await expect(target.locator('img, [data-character]')).toHaveCount(0);
     await square(target, 'J10, miss').press('Enter');
     await expect(status(page)).toContainText('Player 1 (you): choose a target.');
 
@@ -122,7 +138,9 @@ test('a deterministic bot fires only at fresh squares; sinking the final ship lo
     await expect(status(page)).toContainText('Player 1 (you) wins!');
     await expect(status(page)).toContainText('B5: last ship sunk!');
     await expect(fleet(page).locator('.square.hit, .square.miss')).toHaveCount(17);
-    await expect(target.locator('img, [data-character]')).toHaveCount(0);
+    await expect(target.locator('img.exploded[data-character="avocado"]')).toHaveCount(17);
+    await expect(target.locator('.square:not(.hit) img, .square:not(.hit) [data-character]')).toHaveCount(0);
+    await expectArt(square(target, 'B5, hit').locator('img'), 'avocado-hit.png');
     await expect(square(target, 'J9, fire')).toBeDisabled();
 });
 
