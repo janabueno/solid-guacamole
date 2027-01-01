@@ -8,9 +8,11 @@ A collection of small browser games. The first is tic-tac-toe for two players sh
 
 Play online at <https://janabueno.github.io/solid-guacamole/>, or open [`src/index.html`](src/index.html) in a browser to play locally. No server or account is needed.
 
-Open **Settings** on the home page or in a game to name the Fork and Knife and Avocado players. The names appear in turn and win messages. Against the bot, you can choose your piece and which piece starts. In two-player games, Fork and Knife always starts. Name changes apply immediately to the current turn; bot piece and first-turn changes wait for the next round if a move has already been made.
+Open **Settings** with the cog in the top-right corner of the home page or a game. Press Escape or the close button to put it away. In Tic Tac Toe settings, name the Fork and Knife and Avocado players. The names appear in turn and win messages. Against the bot, you can choose your piece and which piece starts. In two-player games, Fork and Knife always starts. Name changes apply immediately to the current turn; bot piece and first-turn changes wait for the next round if a move has been made.
 
-On the hosted site, check **Remember my settings** and apply to save player names and bot preferences across the site in a 180-day cookie in this browser. Uncheck it and apply to remove the cookie. Without it (including when opening the site from a local file), changes last only until you leave or reload the page. The site does not use this cookie for analytics.
+The home page also has settings for the upcoming tomato and avocado games: a name and a tomato or avocado character for Player 1 and Player 2, which player you are against the bot, and which player moves first. The two players always use different characters. Character artwork lives in [`src/characters/`](src/characters/) and is a placeholder that can be replaced by swapping those files.
+
+On the hosted site, check **Remember my settings** and apply to save all player names and preferences across the site in a 180-day cookie in this browser. Uncheck it and apply to remove the cookie. Without it (including when opening the site from a local file), changes last only until you leave or reload the page. The site does not use this cookie for analytics.
 
 ## Running the tests
 

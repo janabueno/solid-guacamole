@@ -102,7 +102,7 @@ test('turning the bot on during Avocado\'s turn makes it move right away', async
 
 test('both player names appear in turn messages without restarting the round', async ({ page }) => {
     await play(page, 5, 1);
-    await page.getByText('Settings', { exact: true }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByLabel('Fork and Knife player name').fill('Fork Fan');
     await page.getByLabel('Avocado player name').fill('Guac Fan');
     await page.getByRole('button', { name: 'Apply settings' }).click();
@@ -115,7 +115,7 @@ test('both player names appear in turn messages without restarting the round', a
 test('the chosen opener can be the human or the bot, and changes wait for the next round', async ({ page }) => {
     await page.addInitScript(() => { Math.random = () => 0; });
     await page.goto(gameUrl);
-    await page.getByText('Settings', { exact: true }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByLabel('Your piece against the bot').selectOption('avocado');
     await page.getByLabel('First turn against the bot').selectOption('avocado');
     await page.getByRole('button', { name: 'Apply settings' }).click();
