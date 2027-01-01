@@ -1,0 +1,117 @@
+body {
+    margin: 0 auto;
+    padding: 0.75rem 0.5rem;
+    max-width: 48rem;
+    background: #f2f4e6;
+    color: #24341e;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+    padding: 0.75rem;
+    border-radius: 1rem;
+    background: #fffdf6;
+}
+
+h1, h2, p {
+    margin: 0 0 0.5rem;
+}
+
+.actions:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+}
+
+main button, main select {
+    font: inherit;
+}
+
+main a {
+    color: #38572b;
+}
+
+#boards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.board-panel {
+    flex: 1 1 17rem;
+    min-width: 0;
+    max-width: 22rem;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: 1rem repeat(10, minmax(0, 1fr));
+    gap: 2px;
+}
+
+.axis {
+    align-self: center;
+    text-align: center;
+    font-size: 0.75rem;
+}
+
+.square {
+    display: grid;
+    place-items: center;
+    position: relative;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid #819fa8;
+    border-radius: 0.2rem;
+    background: #e1f0f4;
+    color: #24341e;
+    font-weight: 700;
+    line-height: 1;
+}
+
+button.square:not([aria-disabled="true"]) {
+    cursor: pointer;
+}
+
+button.square:not([aria-disabled="true"]):hover {
+    background: #bddde7;
+}
+
+button.square:focus-visible {
+    outline: 3px solid #24341e;
+    outline-offset: 1px;
+    z-index: 1;
+}
+
+.square img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.marker {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 55%;
+    min-height: 55%;
+    border-radius: 0.2rem;
+    background: #fff;
+}
+
+.hit .marker {
+    color: #9d221e;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

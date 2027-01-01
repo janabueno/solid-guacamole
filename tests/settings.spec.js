@@ -15,6 +15,11 @@ test.beforeAll(async () => {
         'connect-four/rules.js': 'text/javascript',
         'connect-four/bot.js': 'text/javascript',
         'connect-four/game.js': 'text/javascript',
+        'battleship/index.html': 'text/html',
+        'battleship/game.css': 'text/css',
+        'battleship/rules.js': 'text/javascript',
+        'battleship/bot.js': 'text/javascript',
+        'battleship/game.js': 'text/javascript',
         'settings.js': 'text/javascript',
         'settings.css': 'text/css',
         'characters.js': 'text/javascript',
@@ -95,6 +100,34 @@ test('without consent, the chosen name and side work in the game but are not sav
     await expect(page.getByLabel('Avocado player name')).toHaveValue('');
 });
 
+test('dismissing settings discards unapplied changes to cookie consent', async ({ page, context }) => {
+    await page.goto(homeUrl);
+    const cog = page.getByRole('button', { name: 'Settings', exact: true });
+    const remember = page.getByLabel('Remember my settings');
+    const apply = page.getByRole('button', { name: 'Apply settings' });
+    await cog.click();
+    await remember.check();
+    await page.keyboard.press('Escape');
+    await cog.click();
+    await expect(remember).not.toBeChecked();
+    await page.getByLabel('Player 1 name').fill('Seedling');
+    await apply.click();
+    expect(await context.cookies()).toEqual([]);
+
+    await remember.check();
+    await apply.click();
+    await remember.uncheck();
+    await page.getByRole('button', { name: 'Close settings' }).click();
+    await cog.click();
+    await expect(remember).toBeChecked();
+    await page.getByLabel('Player 1 name').fill('Sprout');
+    await apply.click();
+    await expect(page.getByText('Settings saved for this browser.')).toBeVisible();
+    await page.reload();
+    await cog.click();
+    await expect(page.getByLabel('Player 1 name')).toHaveValue('Sprout');
+});
+
 test('a previously saved nickname stays with its original piece', async ({ page, context }) => {
     const value = encodeURIComponent(JSON.stringify({ name: 'Guac Fan', piece: 'avocado' }));
     await context.addCookies([{ name: 'solid-guacamole-settings', value, url: homeUrl }]);
@@ -147,6 +180,11 @@ test('tomato and avocado player slots are saved separately from tic-tac-toe sett
     await page.getByRole('link', { name: 'Connect Four' }).click();
     await expect(page.getByRole('status')).toHaveText("Player 2 (Tomato)'s turn");
     await expect(page.getByText('Tom (Avocado) - Bot')).toBeVisible();
+    await page.getByRole('link', { name: 'All games' }).click();
+    await page.getByRole('link', { name: 'Battleship' }).click();
+    await expect(page.getByRole('status')).toContainText('Player 2 (you): place a ship');
+    await page.getByRole('button', { name: 'Place fleet randomly' }).click();
+    await expect(page.getByRole('group', { name: 'Your fleet' }).locator('[data-character="tomato"]')).toHaveCount(17);
     await page.getByRole('link', { name: 'All games' }).click();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await expect(page.getByLabel('Fork and Knife player name')).toHaveValue('Fork Fan');

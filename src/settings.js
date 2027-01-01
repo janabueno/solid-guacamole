@@ -164,6 +164,7 @@ const playerSettings = (() => {
     }
 
     const saved = savedPreferences();
+    let rememberApplied = Boolean(saved);
     let current = saved ?? {
         forkName: '',
         avocadoName: '',
@@ -209,6 +210,7 @@ const playerSettings = (() => {
     const field = id => form.querySelector(`#${id}`);
 
     function fillForm() {
+        remember.checked = rememberApplied;
         if (sections.includes('tic-tac-toe')) {
             field('fork-name').value = current.forkName;
             field('avocado-name').value = current.avocadoName;
@@ -262,7 +264,6 @@ const playerSettings = (() => {
     }
 
     fillForm();
-    remember.checked = Boolean(saved);
     remember.disabled = !canSave;
     form.querySelector('#settings-cookie-help').textContent = canSave
         ? 'Allow a 180-day cookie for player names and bot preferences across this site. Otherwise, changes last until you leave or reload this page.'
@@ -291,6 +292,7 @@ const playerSettings = (() => {
     form.addEventListener('submit', event => {
         event.preventDefault();
         current = readForm();
+        rememberApplied = remember.checked;
         fillForm();
         let notice = 'Settings applied for this page.';
         if (remember.checked) {

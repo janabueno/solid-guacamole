@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battleship</title>
+    <link rel="stylesheet" href="../settings.css">
+    <link rel="stylesheet" href="game.css">
+</head>
+
+<body>
+    <div class="player-settings" data-settings="players"></div>
+    <main>
+        <h1>Battleship</h1>
+        <p>Place your five ships, then take turns firing. Sink the other fleet to win.</p>
+        <p>Use arrow keys to move around a board and Enter or Space to select a square.</p>
+        <label>
+            <input type="checkbox" id="game-bot" checked aria-describedby="mode-help">
+            Play against bot
+        </label>
+        <p id="mode-help">Changing this starts a new game.</p>
+        <p id="pending-settings" hidden>Character, side, and starting player changes apply to the next game.</p>
+        <div role="status">
+            <p id="game-status"></p>
+            <p id="shot-results" hidden></p>
+        </div>
+        <div id="handoff" hidden>
+            <p>Pass the screen before opening the next private view.</p>
+            <button type="button" id="reveal">Open my view</button>
+        </div>
+        <div id="placement" class="actions" hidden>
+            <label for="orientation">Orientation</label>
+            <select id="orientation">
+                <option value="horizontal">Horizontal</option>
+                <option value="vertical">Vertical</option>
+            </select>
+            <button type="button" id="randomize">Place fleet randomly</button>
+            <button type="button" id="ready">Ready</button>
+        </div>
+        <div id="boards"></div>
+        <div class="actions">
+            <button type="button" id="restart">Restart</button>
+            <a href="../index.html">All games</a>
+        </div>
+    </main>
+    <script src="../characters.js"></script>
+    <script src="../settings.js"></script>
+    <script src="rules.js"></script>
+    <script src="bot.js"></script>
+    <script src="game.js"></script>
+</body>
+
+</html>
