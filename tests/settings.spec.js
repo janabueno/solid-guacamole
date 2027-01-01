@@ -10,6 +10,11 @@ test.beforeAll(async () => {
     const files = {
         'index.html': 'text/html',
         'tic-tac-toe/index.html': 'text/html',
+        'connect-four/index.html': 'text/html',
+        'connect-four/game.css': 'text/css',
+        'connect-four/rules.js': 'text/javascript',
+        'connect-four/bot.js': 'text/javascript',
+        'connect-four/game.js': 'text/javascript',
         'settings.js': 'text/javascript',
         'settings.css': 'text/css',
         'characters.js': 'text/javascript',
@@ -139,6 +144,10 @@ test('tomato and avocado player slots are saved separately from tic-tac-toe sett
     await expect(page.getByText('Settings saved for this browser.')).toBeVisible();
 
     await page.goto(homeUrl);
+    await page.getByRole('link', { name: 'Connect Four' }).click();
+    await expect(page.getByRole('status')).toHaveText("Player 2 (Tomato)'s turn");
+    await expect(page.getByText('Tom (Avocado) - Bot')).toBeVisible();
+    await page.getByRole('link', { name: 'All games' }).click();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await expect(page.getByLabel('Fork and Knife player name')).toHaveValue('Fork Fan');
     await expect(page.getByLabel('Player 1 name')).toHaveValue('Tom');
