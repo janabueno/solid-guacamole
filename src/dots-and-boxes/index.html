@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dots and Boxes</title>
+    <link rel="stylesheet" href="../settings.css">
+    <link rel="stylesheet" href="game.css">
+</head>
+
+<body>
+    <div class="player-settings" data-settings="players"></div>
+    <main>
+        <h1>Dots and Boxes</h1>
+        <p>Take turns drawing a line between two dots. Close a box to claim it and draw again. Claim the most boxes to win.</p>
+        <label class="bot-toggle">
+            <input type="checkbox" id="game-bot" checked aria-describedby="mode-help">
+            Play against bot
+        </label>
+        <p id="mode-help">Changing this starts a new game.</p>
+        <ul class="players" aria-label="Scores">
+            <li id="player-one"></li>
+            <li id="player-two"></li>
+        </ul>
+        <p id="game-status" role="status"></p>
+        <p id="pending-settings" hidden>Character, side, and starting player changes apply to the next game.</p>
+        <div class="board" role="group" aria-label="Dots and Boxes board"></div>
+        <div class="actions">
+            <button type="button" id="restart">Restart</button>
+            <a href="../index.html">All games</a>
+        </div>
+    </main>
+    <script src="../characters.js"></script>
+    <script src="../settings.js"></script>
+    <script src="rules.js"></script>
+    <script src="bot.js"></script>
+    <script src="game.js"></script>
+</body>
+
+</html>
